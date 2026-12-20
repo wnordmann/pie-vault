@@ -18,6 +18,7 @@ feelings:
   crustFlakiness: 5
   fillingBalance: 4.5
   difficulty: 3
+  levelOfMess: 2
   mood: Cozy Sunday Reset
   verdict: The best possible opening chapter for 2027. Browning the butter for the filling turned a familiar classic into something deeply toasty and almost butterscotch-like without tipping too sweet.
   bakeAgain: absolutely

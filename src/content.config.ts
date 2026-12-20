@@ -44,6 +44,7 @@ const pies = defineCollection({
         crustFlakiness: z.number().min(1).max(5),
         fillingBalance: z.number().min(1).max(5),
         difficulty: z.number().min(1).max(5),
+        levelOfMess: z.number().min(1).max(5),
         mood: z.string().min(1),
         verdict: z.string().min(1),
         bakeAgain: z.enum(['absolutely', 'with-tweaks', 'one-and-done']),

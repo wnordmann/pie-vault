@@ -20,6 +20,7 @@ feelings:
   crustFlakiness: 4.5
   fillingBalance: 4.5
   difficulty: 3
+  levelOfMess: 2
   mood: Two-to-Four Word Vibe
   verdict: Your honest headline takeaway about how this pie felt and tasted.
   bakeAgain: absolutely # absolutely | with-tweaks | one-and-done

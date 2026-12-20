@@ -208,6 +208,7 @@ const hallOfCrust = [...pies].sort((a, b) => b.data.feelings.overall - a.data.fe
               <th>Mood</th>
               <th>Crust</th>
               <th>Filling</th>
+              <th>Mess</th>
               <th>Overall</th>
             </tr>
           </thead>
@@ -223,6 +224,7 @@ const hallOfCrust = [...pies].sort((a, b) => b.data.feelings.overall - a.data.fe
                 <td style="color: var(--text-muted); font-size: var(--text-sm);">{pie.data.feelings.mood}</td>
                 <td class="mono">{pie.data.feelings.crustFlakiness}/5</td>
                 <td class="mono">{pie.data.feelings.fillingBalance}/5</td>
+                <td class="mono">{pie.data.feelings.levelOfMess}/5</td>
                 <td class="mono">
                   <span class="rating-stars" aria-hidden="true">{renderStars(pie.data.feelings.overall)}</span>{' '}
                   <strong>{pie.data.feelings.overall.toFixed(1)}</strong>

@@ -40,7 +40,7 @@ Then:
 2. **Edit `index.md`** — fill in:
    - Basics (`pieNumber`, `title`, `subtitle`, `bakedDate`, `category`, `summary`)
    - Photos (`heroImage: ./hero.jpg`, `heroAlt`, and optional `gallery` items)
-   - Feelings (`overall` **1–5 controls the red-to-green wedge color on the pie chart**, plus `crustFlakiness`, `fillingBalance`, `difficulty`, `mood`, `verdict`, `bakeAgain`, `highlights`, and `lessonsLearned`)
+   - Feelings (`overall` **1–5 controls the red-to-green wedge color on the pie chart**, plus `crustFlakiness`, `fillingBalance`, `difficulty`, `levelOfMess`, `mood`, `verdict`, `bakeAgain`, `highlights`, and `lessonsLearned`)
    - Optional `processLog` timeline
    - Full `recipe` (automatically generates Schema.org `Recipe` JSON-LD)
    - Your story in plain Markdown below the second `---`

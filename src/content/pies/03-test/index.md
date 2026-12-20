@@ -18,6 +18,7 @@ feelings:
   crustFlakiness: 4.5
   fillingBalance: 4
   difficulty: 1.5
+  levelOfMess: 3.5
   mood: Open-Window Spring Breeze
   verdict: Visually effortless and joyfully rustic. The tart rhubarb sang through the pleated crust, though the berries released a bit more syrup than my cornstarch buffer planned for.
   bakeAgain: with-tweaks

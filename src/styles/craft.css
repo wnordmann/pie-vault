@@ -476,6 +476,10 @@
   background: linear-gradient(90deg, var(--accent-crust), var(--accent-berry));
 }
 
+.meter__fill--butter {
+  background: linear-gradient(90deg, var(--accent-butter), var(--accent-sage));
+}
+
 .notes-columns {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));

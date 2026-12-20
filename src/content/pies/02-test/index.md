@@ -18,6 +18,7 @@ feelings:
   crustFlakiness: 4.5
   fillingBalance: 5
   difficulty: 2
+  levelOfMess: 1.5
   mood: Midnight Cocoa & Jazz
   verdict: Dangerously good for how little effort it demands. The crackled sugar crust gives way to a satin espresso-chocolate center that feels grown-up and deeply comforting at the same time.
   bakeAgain: absolutely

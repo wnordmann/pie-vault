@@ -29,7 +29,7 @@ Before writing `index.md`, make sure you have (or ask concisely for) the essenti
 - **Title** & optional subtitle
 - **Baked date** (`YYYY-MM-DD`)
 - **Photos** (at least one hero photo; any `.jpg`, `.jpeg`, `.png`, or `.webp` works)
-- **Feelings**: `overall` rating (`1`–`5`, drives the red-to-green progress wheel color), `crustFlakiness` (`1`–`5`), `fillingBalance` (`1`–`5`), `difficulty` (`1`–`5`), short `mood`, honest `verdict`, and `bakeAgain` stamp
+- **Feelings**: `overall` rating (`1`–`5`, drives the red-to-green progress wheel color), `crustFlakiness` (`1`–`5`), `fillingBalance` (`1`–`5`), `difficulty` (`1`–`5`), `levelOfMess` (`1`–`5`), short `mood`, honest `verdict`, and `bakeAgain` stamp
 - **Recipe**: yield, times, oven temp, pan size, grouped ingredients, instructions, and optional baker notes
 - **Story** (Markdown prose) & optional timestamped `processLog`
 
@@ -63,7 +63,7 @@ Use exact valid values so Zod validation succeeds:
 - **`gallery`**: optional array of `{ image: './file.jpg', alt: '...', caption?: '...', stage?: 'prep' | 'crust' | 'filling' | 'bake' | 'slice' | 'vibe' }`
 - **`feelings`**:
   - `overall`: number `1`–`5` (**controls red-to-green wedge color on the pie wheel**)
-  - `crustFlakiness`, `fillingBalance`, `difficulty`: numbers `1`–`5`
+  - `crustFlakiness`, `fillingBalance`, `difficulty`, `levelOfMess`: numbers `1`–`5`
   - `mood`, `verdict`: non-empty strings
   - `bakeAgain`: `'absolutely' | 'with-tweaks' | 'one-and-done'`
   - `highlights`, `lessonsLearned`: optional string arrays
