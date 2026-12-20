@@ -233,7 +233,7 @@ p {
   gap: 0.25rem 1.25rem;
 }
 
-.site-nav a {
+.site-nav a:not(.nav-counter) {
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   text-transform: uppercase;
@@ -244,8 +244,8 @@ p {
   border-bottom: 2px solid transparent;
 }
 
-.site-nav a:hover,
-.site-nav a[aria-current='page'] {
+.site-nav a:not(.nav-counter):hover,
+.site-nav a:not(.nav-counter)[aria-current='page'] {
   color: var(--text-ink);
   border-bottom-color: var(--accent-crust);
 }
@@ -253,22 +253,35 @@ p {
 .nav-counter {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.28rem 0.7rem;
+  gap: 0.45rem;
+  padding: 0.42rem 0.95rem;
+  line-height: 1.2;
   border-radius: var(--radius-pill);
-  border: 1px dashed var(--accent-crust);
+  border: 1.5px dashed var(--accent-crust);
   background: color-mix(in srgb, var(--accent-crust) 8%, transparent);
   color: var(--accent-crust);
   font-family: var(--font-mono);
   font-size: 0.72rem;
   font-weight: 600;
+  letter-spacing: 0.04em;
   text-decoration: none;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.nav-counter:hover {
+  background: color-mix(in srgb, var(--accent-crust) 15%, transparent);
+  color: var(--accent-crust);
 }
 
 .nav-counter--complete {
   border-style: solid;
   border-color: var(--accent-butter);
   background: color-mix(in srgb, var(--accent-butter) 14%, var(--bg-card));
+  color: var(--accent-butter);
+}
+
+.nav-counter--complete:hover {
+  background: color-mix(in srgb, var(--accent-butter) 22%, var(--bg-card));
   color: var(--accent-butter);
 }
 
