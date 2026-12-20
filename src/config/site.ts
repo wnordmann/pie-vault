@@ -7,6 +7,7 @@ export const SITE = {
   description:
     'A personal baking almanac tracking 25 handmade pies across 2027 — complete with process timelines, honest tasting notes, tested recipes, and kitchen photography.',
   siteUrl: 'https://wnordmann.github.io/pie-vault/',
+  repoUrl: 'https://github.com/wnordmann/pie-vault',
 } as const;
 
 export const CATEGORY_LABELS = {
