@@ -8,6 +8,8 @@ interface Props {
 
 const { bakedCount } = Astro.props;
 const pathname = Astro.url.pathname;
+const bonusCount = Math.max(0, bakedCount - SITE.goal);
+const goalMet = bakedCount >= SITE.goal;
 
 const navLinks = [
   { href: withBase('/'), label: 'Vault', isHome: true },
@@ -46,9 +48,13 @@ function isCurrent(link: { href: string; isHome: boolean }): boolean {
           {link.label}
         </a>
       ))}
-      <a class="nav-counter" href={withBase('/tracker/')} aria-label={`${bakedCount} of ${SITE.goal} pies baked in ${SITE.year}`}>
+      <a
+        class:list={['nav-counter', { 'nav-counter--complete': goalMet }]}
+        href={withBase('/tracker/')}
+        aria-label={`${bakedCount} of ${SITE.goal} pies baked in ${SITE.year}${bonusCount > 0 ? ` (${bonusCount} bonus)` : ''}`}
+      >
         <span>{bakedCount} / {SITE.goal}</span>
-        <span>Baked</span>
+        <span>{bonusCount > 0 ? `+${bonusCount} Bonus` : goalMet ? 'Goal Met!' : 'Baked'}</span>
       </a>
     </nav>
   </div>

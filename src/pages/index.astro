@@ -9,6 +9,7 @@ import {
   formatPieNumber,
   getPieUrl,
   getPublishedPies,
+  isBonusPie,
   withBase,
 } from '../utils/pies';
 
@@ -29,6 +30,7 @@ const previewSlots = Array.from({ length: SITE.goal }, (_, idx) => ({
   num: idx + 1,
   pie: pieByNumber.get(idx + 1),
 }));
+const bonusPies = pies.filter((p) => isBonusPie(p.data.pieNumber));
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -74,8 +76,12 @@ const jsonLd = {
             <span class="stat-chip__lbl">Baked</span>
           </div>
           <div class="stat-chip">
-            <span class="stat-chip__val">{stats.remaining}</span>
-            <span class="stat-chip__lbl">To Go</span>
+            <span class="stat-chip__val">
+              {stats.bonusCount > 0 ? `+${stats.bonusCount}` : stats.goalMet ? '✓' : stats.remaining}
+            </span>
+            <span class="stat-chip__lbl">
+              {stats.bonusCount > 0 ? 'Bonus Pies' : stats.goalMet ? 'Goal Met' : 'To Go'}
+            </span>
           </div>
           <div class="stat-chip">
             <span class="stat-chip__val">{stats.avgOverall.toFixed(1)}</span>
@@ -110,7 +116,11 @@ const jsonLd = {
           <span class="eyebrow">Fresh From The Oven</span>
           <h2 id="featured-heading">Latest Bake</h2>
         </div>
-        <span class="stamp stamp--crust">Pie {formatPieNumber(latestPie.data.pieNumber)} / {SITE.goal}</span>
+        {isBonusPie(latestPie.data.pieNumber) ? (
+          <span class="stamp stamp--bonus">★ Bonus Pie {formatPieNumber(latestPie.data.pieNumber)}</span>
+        ) : (
+          <span class="stamp stamp--crust">Pie {formatPieNumber(latestPie.data.pieNumber)} / {SITE.goal}</span>
+        )}
       </div>
       <PieCard pie={latestPie} isHero={true} />
     </section>
@@ -180,6 +190,15 @@ const jsonLd = {
           </span>
         ),
       )}
+      {bonusPies.map((pie) => (
+        <a
+          href={getPieUrl(pie)}
+          class="mini-stamp mini-stamp--baked mini-stamp--bonus"
+          title={`Bonus ${formatPieNumber(pie.data.pieNumber)}: ${pie.data.title}`}
+        >
+          <span>★{pie.data.pieNumber}</span>
+        </a>
+      ))}
     </div>
   </section>
 </BaseLayout>
@@ -322,6 +341,16 @@ const jsonLd = {
   .mini-stamp--autumn {
     background: var(--season-autumn);
     border-color: var(--season-autumn);
+  }
+
+  .mini-stamp--bonus {
+    background: var(--accent-butter);
+    border-color: var(--accent-butter);
+    color: var(--accent-on-solid);
+  }
+
+  .mini-stamp--bonus:hover {
+    color: var(--accent-on-solid);
   }
 </style>
 

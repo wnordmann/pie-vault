@@ -12,6 +12,10 @@ export function formatPieNumber(num: number): string {
   return `#${String(num).padStart(2, '0')}`;
 }
 
+export function isBonusPie(pieNumber: number): boolean {
+  return pieNumber > SITE.goal;
+}
+
 const BASE = import.meta.env.BASE_URL.endsWith('/')
   ? import.meta.env.BASE_URL
   : `${import.meta.env.BASE_URL}/`;
@@ -49,6 +53,8 @@ export function renderStars(score: number): string {
 export interface PieStats {
   bakedCount: number;
   remaining: number;
+  bonusCount: number;
+  goalMet: boolean;
   percentComplete: number;
   avgOverall: number;
   avgCrust: number;
@@ -63,6 +69,8 @@ export interface PieStats {
 export function computePieStats(pies: PieEntry[]): PieStats {
   const bakedCount = pies.length;
   const remaining = Math.max(0, SITE.goal - bakedCount);
+  const bonusCount = Math.max(0, bakedCount - SITE.goal);
+  const goalMet = bakedCount >= SITE.goal;
   const percentComplete = Math.round((bakedCount / SITE.goal) * 100);
 
   const avg = (selector: (pie: PieEntry) => number) => {
@@ -86,6 +94,8 @@ export function computePieStats(pies: PieEntry[]): PieStats {
   return {
     bakedCount,
     remaining,
+    bonusCount,
+    goalMet,
     percentComplete,
     avgOverall: avg((p) => p.data.feelings.overall),
     avgCrust: avg((p) => p.data.feelings.crustFlakiness),

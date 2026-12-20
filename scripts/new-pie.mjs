@@ -36,7 +36,8 @@ for (const entry of fs.readdirSync(piesDir, { withFileTypes: true })) {
   }
 }
 
-const nextNum = Math.min(25, maxNum + 1);
+const nextNum = maxNum + 1;
+const isBonus = nextNum > 25;
 const targetDir = path.join(piesDir, slug);
 const targetFile = path.join(targetDir, 'index.md');
 
@@ -130,7 +131,11 @@ Write the story of Pie #${String(nextNum).padStart(2, '0')} here in plain Markdo
 fs.mkdirSync(targetDir, { recursive: true });
 fs.writeFileSync(targetFile, template, 'utf8');
 
-console.log(`Created Pie #${nextNum} scaffold at: src/content/pies/${slug}/index.md`);
+console.log(
+  isBonus
+    ? `Created BONUS Pie #${nextNum} scaffold (overtime!) at: src/content/pies/${slug}/index.md`
+    : `Created Pie #${nextNum} scaffold at: src/content/pies/${slug}/index.md`,
+);
 console.log(`Next steps:`);
 console.log(`  1. Drop hero.jpg (and any extra photos) into src/content/pies/${slug}/`);
 console.log(`  2. Fill in the recipe, feelings, and story in index.md`);

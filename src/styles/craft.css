@@ -188,6 +188,12 @@
   transform: rotate(-3deg);
 }
 
+.stamp--bonus {
+  color: var(--accent-butter);
+  background: color-mix(in srgb, var(--accent-butter) 14%, var(--bg-card));
+  transform: rotate(-3deg);
+}
+
 /* 6. Container-Query Pie Cards */
 .pie-grid {
   display: grid;
@@ -251,6 +257,12 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   backdrop-filter: blur(4px);
+}
+
+.pie-card__stamp--bonus {
+  border-color: var(--accent-butter);
+  color: var(--accent-butter);
+  background: color-mix(in srgb, var(--accent-butter) 14%, var(--bg-card));
 }
 
 .pie-card__body {
@@ -993,6 +1005,19 @@ dialog.lightbox::backdrop {
 .ledger-slot--baked:hover {
   transform: translateY(-2px);
   border-color: var(--accent-butter);
+}
+
+.ledger-slot--bonus {
+  border-style: solid;
+  border-color: var(--accent-butter);
+  background: color-mix(in srgb, var(--accent-butter) 8%, var(--bg-card));
+  color: var(--text-ink);
+  box-shadow: var(--shadow-card);
+}
+
+.ledger-slot--bonus:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent-crust);
 }
 
 .ledger-slot__num {

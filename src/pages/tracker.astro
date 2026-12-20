@@ -8,6 +8,7 @@ import {
   formatPieNumber,
   formatShortDate,
   getPieUrl,
+  isBonusPie,
   renderStars,
   getPublishedPies,
 } from '../utils/pies';
@@ -19,6 +20,13 @@ const slots = Array.from({ length: SITE.goal }, (_, i) => ({
   num: i + 1,
   pie: pieByNumber.get(i + 1),
 }));
+const bonusPies = pies.filter((p) => isBonusPie(p.data.pieNumber));
+const kpiStatusLabel =
+  stats.bonusCount > 0
+    ? `Goal Crushed (+${stats.bonusCount} Bonus)`
+    : stats.goalMet
+      ? 'Goal Complete (100%)'
+      : `Completed (${stats.percentComplete}%)`;
 
 const hallOfCrust = [...pies].sort((a, b) => b.data.feelings.overall - a.data.feelings.overall);
 ---
@@ -40,7 +48,7 @@ const hallOfCrust = [...pies].sort((a, b) => b.data.feelings.overall - a.data.fe
         <div class="tracker-kpis">
           <div class="kpi-box">
             <span class="kpi-box__val">{stats.bakedCount} / {SITE.goal}</span>
-            <span class="kpi-box__lbl">Completed ({stats.percentComplete}%)</span>
+            <span class="kpi-box__lbl">{kpiStatusLabel}</span>
           </div>
           <div class="kpi-box">
             <span class="kpi-box__val">{stats.avgCrust.toFixed(1)}</span>
@@ -99,6 +107,53 @@ const hallOfCrust = [...pies].sort((a, b) => b.data.feelings.overall - a.data.fe
           ),
         )}
       </div>
+
+      {bonusPies.length > 0 ? (
+        <div style="margin-top: var(--space-6);">
+          <div class="section-heading" style="border-bottom-color: var(--accent-butter);">
+            <div>
+              <span class="eyebrow" style="color: var(--accent-butter);">Beyond the Goal</span>
+              <h3 style="font-size: var(--text-xl);">Overtime Bonus Bakes · +{bonusPies.length}</h3>
+            </div>
+            <span class="stamp stamp--bonus">★ Overtime</span>
+          </div>
+
+          <div class="ledger-grid">
+            {bonusPies.map((pie) => (
+              <a class="ledger-slot ledger-slot--bonus" href={getPieUrl(pie)}>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <span class="ledger-slot__num" style="color: var(--accent-butter);">
+                    ★ {formatPieNumber(pie.data.pieNumber)}
+                  </span>
+                  <span class="mono" style="font-size: 0.68rem; color: var(--accent-butter);">
+                    {pie.data.feelings.overall.toFixed(1)}
+                  </span>
+                </div>
+                <Image
+                  src={pie.data.heroImage}
+                  alt={pie.data.heroAlt}
+                  width={240}
+                  height={180}
+                  class="ledger-slot__thumb"
+                  loading="lazy"
+                />
+                <span class="ledger-slot__title">{pie.data.title}</span>
+                <span class="mono" style="font-size: 0.64rem; color: var(--text-muted); margin-top: 0.2rem;">
+                  {formatShortDate(pie.data.bakedDate)}
+                </span>
+              </a>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <aside class="overtime-note" aria-label="Overtime bonus pie policy">
+          <span class="stamp stamp--bonus" style="transform: none;">★ Overtime Plan</span>
+          <p style="margin: 0; font-size: var(--text-sm); color: var(--text-muted);">
+            Overshoot {SITE.goal} pies? Keep baking — Pie #{SITE.goal + 1} and beyond automatically unlock
+            golden <strong>Bonus</strong> stamps here and an overtime ring on the wheel.
+          </p>
+        </aside>
+      )}
     </section>
 
     <div class="tracker-splits">
@@ -314,5 +369,17 @@ const hallOfCrust = [...pies].sort((a, b) => b.data.feelings.overall - a.data.fe
 
   .hall-table tr:last-child td {
     border-bottom: 0;
+  }
+
+  .overtime-note {
+    margin-top: var(--space-5);
+    padding: var(--space-4) var(--space-5);
+    border: 1.5px dashed var(--accent-butter);
+    border-radius: var(--radius-md);
+    background: color-mix(in srgb, var(--accent-butter) 7%, var(--bg-card));
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4);
   }
 </style>

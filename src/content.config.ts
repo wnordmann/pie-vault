@@ -9,7 +9,7 @@ const pies = defineCollection({
   }),
   schema: ({ image }) =>
     z.object({
-      pieNumber: z.number().int().min(1).max(25),
+      pieNumber: z.number().int().min(1),
       title: z.string().min(1),
       subtitle: z.string().optional(),
       bakedDate: z.coerce.date(),

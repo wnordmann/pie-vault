@@ -265,6 +265,13 @@ p {
   text-decoration: none;
 }
 
+.nav-counter--complete {
+  border-style: solid;
+  border-color: var(--accent-butter);
+  background: color-mix(in srgb, var(--accent-butter) 14%, var(--bg-card));
+  color: var(--accent-butter);
+}
+
 /* Site Footer */
 .site-footer {
   margin-top: var(--space-8);

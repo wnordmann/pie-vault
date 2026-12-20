@@ -8,6 +8,7 @@ interface Props {
 
 const { bakedCount } = Astro.props;
 const remaining = Math.max(0, SITE.goal - bakedCount);
+const bonusCount = Math.max(0, bakedCount - SITE.goal);
 ---
 
 <footer class="site-footer crimp-top">
@@ -17,7 +18,13 @@ const remaining = Math.max(0, SITE.goal - bakedCount);
         <h2>{SITE.title} — {SITE.year}</h2>
         <p>
           One homemade pie at a time, twenty-five slices of patience before December rings out.
-          Currently <strong>{bakedCount} baked</strong>, with <strong>{remaining} waiting</strong> in the oven queue.
+          {bonusCount > 0 ? (
+            <>Goal crushed! Currently <strong>{bakedCount} baked</strong> (<strong>+{bonusCount} bonus</strong> beyond {SITE.goal}).</>
+          ) : remaining === 0 ? (
+            <>Goal complete! All <strong>{SITE.goal} pies baked</strong> for {SITE.year}.</>
+          ) : (
+            <>Currently <strong>{bakedCount} baked</strong>, with <strong>{remaining} waiting</strong> in the oven queue.</>
+          )}
         </p>
       </div>
 
@@ -43,7 +50,7 @@ const remaining = Math.max(0, SITE.goal - bakedCount);
 
     <div class="site-footer__bottom">
       <span>© {SITE.year} {SITE.title} · {SITE.author}</span>
-      <span>{bakedCount} / {SITE.goal} Pies Logged</span>
+      <span>{bakedCount} / {SITE.goal} Pies Logged{bonusCount > 0 ? ` · +${bonusCount} Bonus` : ''}</span>
     </div>
   </div>
 </footer>

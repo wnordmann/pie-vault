@@ -1,5 +1,5 @@
 ---
-import { formatPieNumber, type PieEntry } from '../utils/pies';
+import { formatPieNumber, isBonusPie, type PieEntry } from '../utils/pies';
 
 interface Props {
   pie: PieEntry;
@@ -23,7 +23,9 @@ const specs = [
     <div class="recipe-card__inner">
       <div class="recipe-card__head">
         <div>
-          <span class="eyebrow">Tested Recipe · {formatPieNumber(pieNumber)}</span>
+          <span class="eyebrow">
+            {isBonusPie(pieNumber) ? 'Tested Bonus Recipe' : 'Tested Recipe'} · {formatPieNumber(pieNumber)}
+          </span>
           <h2 id="recipe-heading" style="font-size: var(--text-xl); margin-top: 0.2rem;">{title}</h2>
         </div>
         <button class="btn no-print" type="button" data-print-recipe>

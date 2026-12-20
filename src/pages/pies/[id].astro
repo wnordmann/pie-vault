@@ -11,6 +11,7 @@ import {
   formatPieNumber,
   getPieUrl,
   getPublishedPies,
+  isBonusPie,
   withBase,
   type PieEntry,
 } from '../../utils/pies';
@@ -131,7 +132,11 @@ const jsonLd = [
 
     <header class="pie-hero">
       <div class="pie-hero__meta">
-        <span class="stamp stamp--crust">Pie {formatPieNumber(data.pieNumber)} / {SITE.goal}</span>
+        {isBonusPie(data.pieNumber) ? (
+          <span class="stamp stamp--bonus">★ Bonus Pie {formatPieNumber(data.pieNumber)}</span>
+        ) : (
+          <span class="stamp stamp--crust">Pie {formatPieNumber(data.pieNumber)} / {SITE.goal}</span>
+        )}
         <span class={`pill pill--${data.season}`}>{SEASON_LABELS[data.season]}</span>
         <span class="pill">{CATEGORY_LABELS[data.category]}</span>
         <time class="mono" style="font-size: var(--text-xs); color: var(--text-muted);" datetime={data.bakedDate.toISOString()}>
@@ -235,7 +240,7 @@ const jsonLd = [
         ) : (
           <a class="pie-nav__link pie-nav__link--next" href={withBase('/tracker/')}>
             <span class="eyebrow">2027 Tracker →</span>
-            <strong>See the remaining slots</strong>
+            <strong>Open the {SITE.year} Tracker</strong>
           </a>
         )}
       </nav>
