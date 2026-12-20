@@ -12,28 +12,52 @@ npm run build     # Build static site into dist/
 npm run preview   # Preview built site locally
 ```
 
-## Adding a New Pie
+## Adding Real Content (Replacing Test Posts)
 
-Use the scaffold script to create the next numbered folder:
+### 1. Personalize your site info (one-time)
+- Edit `src/config/site.ts` — update `title`, `tagline`, `author`, `year`, `goal`, and `description`.
+- Edit `src/pages/about.astro` — customize the About page copy in your own voice.
+- If you move off GitHub Pages to a custom domain, also update `site` / `base` in `astro.config.mjs` and the sitemap URL in `public/robots.txt`.
+
+### 2. Clear out the 3 sample test folders (when you're ready)
 
 ```bash
-npm run new-pie -- "04-key-lime-pie"
+rm -rf src/content/pies/01-test src/content/pies/02-test src/content/pies/03-test
+```
+
+*(Keep `src/content/pies/_template/` — folders starting with `_` are ignored during builds and serve as a handy reference.)*
+
+### 3. Add a real pie
+
+Use the scaffold script to create the next numbered folder (it auto-increments past `#25` into **Bonus Pies** if you overshoot your goal!):
+
+```bash
+npm run new-pie -- "01-brown-butter-apple"
 ```
 
 Then:
-1. Drop `hero.jpg` (and optional process/slice photos) into `src/content/pies/04-key-lime-pie/`.
-2. Edit `index.md` — fill in the story, **feelings scorecard**, **processLog**, and **recipe**.
-3. Change `draft: true` to `draft: false`.
-4. Commit & push — your host automatically optimizes every photo into WebP/srcset variants and publishes the page.
+1. **Drop your photos** directly into `src/content/pies/01-brown-butter-apple/` (`hero.jpg` plus any optional `slice.jpg`, `process.jpg`, etc.). Any `.jpg`, `.jpeg`, `.png`, or `.webp` is automatically resized and converted to responsive WebP during builds.
+2. **Edit `index.md`** — fill in:
+   - Basics (`pieNumber`, `title`, `subtitle`, `bakedDate`, `season`, `category`, `summary`)
+   - Photos (`heroImage: ./hero.jpg`, `heroAlt`, and optional `gallery` items)
+   - Feelings (`overall` **1–5 controls the red-to-green wedge color on the pie chart**, plus `crustFlakiness`, `fillingBalance`, `difficulty`, `mood`, `verdict`, `bakeAgain`, `highlights`, and `lessonsLearned`)
+   - Optional `processLog` timeline
+   - Full `recipe` (automatically generates Schema.org `Recipe` JSON-LD)
+   - Your story in plain Markdown below the second `---`
+3. **Publish it** by changing `draft: true` to `draft: false`. (Leaving `draft: true` lets you save works-in-progress without showing them live.)
 
-You can also copy `src/content/pies/_template/` directly (folders starting with `_` are ignored during builds).
+### 4. Preview & deploy live
 
-## Customizing Your Site
+```bash
+npm run dev       # Preview at http://localhost:4321/pie-vault/
+git add .
+git commit -m "Add Pie #01: Brown Butter Apple"
+git push origin main
+```
 
-Update your domain, title, author name, and yearly goal in two places:
-- `astro.config.mjs` — update `site` to your real domain (used for canonical URLs, sitemap, RSS, and OpenGraph image URLs).
-- `src/config/site.ts` — update `title`, `tagline`, `author`, `year`, `goal`, and `description`.
-- `public/robots.txt` — update the sitemap URL to match your domain.
+GitHub Actions automatically builds and publishes to **https://wnordmann.github.io/pie-vault/** in ~30 seconds. (You can also edit or upload pie folders directly in the GitHub web UI without a terminal.)
+
+> **Workspace Skill (`publish-pie`):** This repo includes an Antigravity agent skill at [`.agents/skills/publish-pie/SKILL.md`](.agents/skills/publish-pie/SKILL.md). When you open this repo with Antigravity, you can simply share your pie notes and photos and ask the agent to log or publish the pie—it will follow the schema, optimize/validate the build, and deploy it for you.
 
 ## Easy Static Hosting Options
 
