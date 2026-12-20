@@ -56,6 +56,25 @@
   --season-summer: #b84b2a;
   --season-autumn: #a56414;
 
+  /* Raw 1–5 rating scale (red to green) */
+  --rating-1-light: #b83232;
+  --rating-2-light: #cc6228;
+  --rating-3-light: #c9921a;
+  --rating-4-light: #6d9435;
+  --rating-5-light: #2d7d47;
+
+  --rating-1-dark: #e25c5c;
+  --rating-2-dark: #ed8850;
+  --rating-3-dark: #ebba4b;
+  --rating-4-dark: #9bc45d;
+  --rating-5-dark: #5dc47d;
+
+  --rating-1: var(--rating-1-light);
+  --rating-2: var(--rating-2-light);
+  --rating-3: var(--rating-3-light);
+  --rating-4: var(--rating-4-light);
+  --rating-5: var(--rating-5-light);
+
   /* Fallback for browsers without light-dark() */
   @media (prefers-color-scheme: dark) {
     --bg-paper: var(--paper-dark);
@@ -77,6 +96,11 @@
     --season-spring: #82b895;
     --season-summer: #ea835e;
     --season-autumn: #e7b04a;
+    --rating-1: var(--rating-1-dark);
+    --rating-2: var(--rating-2-dark);
+    --rating-3: var(--rating-3-dark);
+    --rating-4: var(--rating-4-dark);
+    --rating-5: var(--rating-5-dark);
   }
 
   @supports (color: light-dark(white, black)) {
@@ -99,6 +123,11 @@
     --season-spring: light-dark(#3f6d4f, #82b895);
     --season-summer: light-dark(#b84b2a, #ea835e);
     --season-autumn: light-dark(#a56414, #e7b04a);
+    --rating-1: light-dark(var(--rating-1-light), var(--rating-1-dark));
+    --rating-2: light-dark(var(--rating-2-light), var(--rating-2-dark));
+    --rating-3: light-dark(var(--rating-3-light), var(--rating-3-dark));
+    --rating-4: light-dark(var(--rating-4-light), var(--rating-4-dark));
+    --rating-5: light-dark(var(--rating-5-light), var(--rating-5-dark));
   }
 
   /* Native browser UI theming */

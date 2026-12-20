@@ -50,6 +50,19 @@ export function renderStars(score: number): string {
   return '★'.repeat(Math.max(0, Math.min(5, rounded))) + '☆'.repeat(Math.max(0, 5 - rounded));
 }
 
+export function getRatingColor(rating: number): string {
+  const clamped = Math.max(1, Math.min(5, rating));
+  const lo = Math.floor(clamped);
+  const hi = Math.ceil(clamped);
+  const t = clamped - lo;
+  if (lo === hi || t < 0.01) {
+    return `var(--rating-${lo})`;
+  }
+  const hiPct = Math.round(t * 100);
+  const loPct = 100 - hiPct;
+  return `color-mix(in oklch, var(--rating-${lo}) ${loPct}%, var(--rating-${hi}) ${hiPct}%)`;
+}
+
 export interface PieStats {
   bakedCount: number;
   remaining: number;

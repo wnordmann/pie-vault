@@ -1,6 +1,6 @@
 ---
 import { SITE } from '../config/site';
-import { formatPieNumber, getPieUrl, isBonusPie, type PieEntry } from '../utils/pies';
+import { formatPieNumber, getPieUrl, getRatingColor, isBonusPie, type PieEntry } from '../utils/pies';
 
 interface Props {
   pies: PieEntry[];
@@ -52,13 +52,6 @@ function makeWedgePath(slotIndex: number): string {
   ].join(' ');
 }
 
-const seasonColorMap: Record<string, string> = {
-  winter: 'var(--season-winter)',
-  spring: 'var(--season-spring)',
-  summer: 'var(--season-summer)',
-  autumn: 'var(--season-autumn)',
-};
-
 const slots = Array.from({ length: totalSlots }, (_, idx) => {
   const num = idx + 1;
   const pie = pieByNumber.get(num);
@@ -66,7 +59,7 @@ const slots = Array.from({ length: totalSlots }, (_, idx) => {
     num,
     pie,
     path: makeWedgePath(idx),
-    fill: pie ? seasonColorMap[pie.data.season] : 'var(--bg-linen)',
+    fill: pie ? getRatingColor(pie.data.feelings.overall) : 'var(--bg-linen)',
   };
 });
 
@@ -74,7 +67,12 @@ const bonusNodes = bonusPies.map((pie, idx) => {
   const step = bonusPies.length <= 12 ? 30 : 360 / bonusPies.length;
   const angle = idx * step;
   const pos = polar(bonusRingR, angle);
-  return { pie, x: pos.x, y: pos.y };
+  return {
+    pie,
+    x: pos.x,
+    y: pos.y,
+    fill: getRatingColor(pie.data.feelings.overall),
+  };
 });
 
 const bakedCount = pies.length;
@@ -91,7 +89,7 @@ const hubStatus =
   <svg
     viewBox="0 0 384 384"
     role="img"
-    aria-label={`2027 Pie progress wheel: ${bakedCount} of ${totalSlots} pies baked (${pct}%)${bonusPies.length > 0 ? `, plus ${bonusPies.length} bonus pies` : ''}`}
+    aria-label={`2027 Pie progress wheel: ${bakedCount} of ${totalSlots} pies baked (${pct}%)${bonusPies.length > 0 ? `, plus ${bonusPies.length} bonus pies` : ''}, colored from red (1) to green (5) by rating`}
     style="width: 100%; height: auto;"
   >
     {/* Subtle scalloped outer crust ring */}
@@ -121,7 +119,7 @@ const hubStatus =
 
     {slots.map((slot) =>
       slot.pie ? (
-        <a href={getPieUrl(slot.pie)} aria-label={`${formatPieNumber(slot.num)} ${slot.pie.data.title}`}>
+        <a href={getPieUrl(slot.pie)} aria-label={`${formatPieNumber(slot.num)} ${slot.pie.data.title} — rated ${slot.pie.data.feelings.overall} out of 5`}>
           <path
             d={slot.path}
             fill={slot.fill}
@@ -148,15 +146,15 @@ const hubStatus =
     )}
 
     {bonusNodes.map((node) => (
-      <a href={getPieUrl(node.pie)} aria-label={`Bonus Pie ${formatPieNumber(node.pie.data.pieNumber)} ${node.pie.data.title}`}>
+      <a href={getPieUrl(node.pie)} aria-label={`Bonus Pie ${formatPieNumber(node.pie.data.pieNumber)} ${node.pie.data.title} — rated ${node.pie.data.feelings.overall} out of 5`}>
         <g class="wheel-bonus-medallion">
           <circle
             cx={node.x.toFixed(2)}
             cy={node.y.toFixed(2)}
             r="10.5"
-            fill="var(--accent-butter)"
-            stroke="var(--bg-paper)"
-            stroke-width="1.8"
+            fill={node.fill}
+            stroke="var(--accent-butter)"
+            stroke-width="2"
           />
           <text
             x={node.x.toFixed(2)}
@@ -165,7 +163,8 @@ const hubStatus =
             font-family="JetBrains Mono, monospace"
             font-size="8.5"
             font-weight="700"
-            fill="var(--accent-on-solid)"
+            fill="#fffaf3"
+            class="wheel-bonus-label"
           >
             {node.pie.data.pieNumber}
           </text>
@@ -212,12 +211,15 @@ const hubStatus =
     </text>
   </svg>
   <figcaption class="pie-wheel__legend">
-    <span><i style="background: var(--season-winter);"></i> Winter</span>
-    <span><i style="background: var(--season-spring);"></i> Spring</span>
-    <span><i style="background: var(--season-summer);"></i> Summer</span>
-    <span><i style="background: var(--season-autumn);"></i> Autumn</span>
+    <span class="pie-wheel__scale" aria-label="Rating color scale from 1 (red) to 5 (green)">
+      <span>1 ★</span>
+      <i class="pie-wheel__gradient" aria-hidden="true"></i>
+      <span>5 ★</span>
+    </span>
     {bonusPies.length > 0 && (
-      <span><i style="background: var(--accent-butter);"></i> Bonus (#{SITE.goal + 1}+)</span>
+      <span class="pie-wheel__bonus-key">
+        <i aria-hidden="true"></i> Bonus (#{SITE.goal + 1}+)
+      </span>
     )}
   </figcaption>
 </figure>
@@ -242,29 +244,60 @@ const hubStatus =
     opacity: 0.85;
   }
 
+  .wheel-bonus-label {
+    paint-order: stroke;
+    stroke: rgb(20 14 10 / 0.55);
+    stroke-width: 1.8px;
+  }
+
   .pie-wheel__legend {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     justify-content: center;
-    gap: 0.65rem 1rem;
-    margin-top: 0.75rem;
+    gap: 0.65rem 1.15rem;
+    margin-top: 0.8rem;
     font-family: var(--font-mono);
-    font-size: 0.7rem;
+    font-size: 0.72rem;
     text-transform: uppercase;
     letter-spacing: 0.08em;
     color: var(--text-muted);
   }
 
-  .pie-wheel__legend span {
+  .pie-wheel__scale {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .pie-wheel__gradient {
+    display: inline-block;
+    width: 7.5rem;
+    height: 0.55rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--line-strong);
+    background: linear-gradient(
+      90deg,
+      var(--rating-1),
+      var(--rating-2),
+      var(--rating-3),
+      var(--rating-4),
+      var(--rating-5)
+    );
+  }
+
+  .pie-wheel__bonus-key {
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
   }
 
-  .pie-wheel__legend i {
+  .pie-wheel__bonus-key i {
     display: inline-block;
-    width: 9px;
-    height: 9px;
+    width: 10px;
+    height: 10px;
     border-radius: 50%;
+    border: 2px solid var(--accent-butter);
+    background: var(--bg-card);
   }
 </style>
