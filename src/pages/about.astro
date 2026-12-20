@@ -4,19 +4,21 @@ import { SITE } from '../config/site';
 ---
 
 <BaseLayout
-  title="About the Challenge"
-  description={`How the ${SITE.year} 25-pie challenge works, how each pie is scored, and how new Markdown entries are added.`}
+  title="About"
+  description={`About the baker behind the ${SITE.year} 25-pie challenge and the custom vibe-coded blog platform built to track it.`}
 >
   <article class="container" style="padding-block: var(--space-7); max-width: 52rem;">
     <header style="margin-bottom: var(--space-6);">
-      <span class="eyebrow">The Manifesto</span>
-      <h1 style="font-size: var(--text-2xl); margin: 0.35rem 0 0.75rem;">Why 25 Pies in {SITE.year}?</h1>
+      <span class="eyebrow">About</span>
+      <h1 style="font-size: var(--text-2xl); margin: 0.35rem 0 0.75rem;">The Baker &amp; The Platform</h1>
       <p style="font-size: var(--text-lg); font-family: var(--font-display); font-style: italic; color: var(--text-muted);">
-        Roughly one pie every two weeks—enough momentum to sharpen the crust, slow enough to actually savor the crumb.
+        Why 25 pies in {SITE.year}, how every slice is scored, and the custom vibe-coded blog built to track it.
       </p>
     </header>
 
     <div class="prose">
+      <h2>About the Baker</h2>
+
       <p>
         I've always liked pie. One year before Thanksgiving, we had a discussion on work Slack about what food everyone
         was looking forward to most at Thanksgiving dinner. I answered, "Pie"—I knew there would be a pecan pie waiting
@@ -34,10 +36,10 @@ import { SITE } from '../config/site';
       <p>
         I talked about making a Chess pie for three weeks before I actually baked one, and I wasn't that happy with the
         results. I announced I'd make it again, but it felt hollow without a date. So I made the claim: "I'm making a lot
-        of pies in 2027—a goal of 25, to be exact."
+        of pies in {SITE.year}—a goal of {SITE.goal}, to be exact."
       </p>
 
-      <h2>How Every Pie Is Scored</h2>
+      <h3>How Every Pie Is Scored</h3>
       <ul>
         <li><strong>Crust Flakiness (1–5):</strong> Did the butter stay layered? Did the bottom bake crisp instead of soggy?</li>
         <li><strong>Filling Balance (1–5):</strong> Acidity, spice, sweetness, and clean sliceability after resting.</li>
@@ -46,31 +48,27 @@ import { SITE } from '../config/site';
         <li><strong>Bake Again Stamp:</strong> Every bake earns one of three ink stamps — <em>Would Bake Again</em>, <em>With Tweaks</em>, or <em>One &amp; Done</em>.</li>
       </ul>
 
-      <h2>Drop-a-Folder Publishing</h2>
+      <hr class="scallop-divider" />
+
+      <h2>About the Blog Platform</h2>
+
       <p>
-        Every pie lives inside its own folder in <code>src/content/pies/</code> containing one <code>index.md</code>
-        file and any photographs you took during the bake. Push the folder to Git and the static site rebuilds with
-        automatically resized WebP images, sitemap entries, RSS updates, and rich Schema.org recipe metadata.
+        Pie Vault is a vibe-coded custom setup—built purely because it's fun to make custom software now that AI does
+        all the heavy lifting. Instead of fighting with a bloated blog platform or squeezing a baking goal into a
+        generic template, every piece of this site was tailored around one specific job: tracking 25 pies in {SITE.year}.
       </p>
 
-      <pre><code>npm run new-pie -- "04-key-lime"</code></pre>
+      <p>
+        That means purpose-built touches everywhere: a 25-wedge progress wheel color-coded red to green by rating,
+        crimped pastry borders, honest scorecards, a polaroid photo pantry with a keyboard-navigable lightbox, and
+        printable recipe cards without pop-ups or clutter.
+      </p>
 
       <p>
-        Drop <code>hero.jpg</code> and any process shots next to the generated <code>index.md</code>, flip
-        <code>draft: false</code>, and it rolls straight onto the front page, Photo Pantry, and 25-wedge progress wheel.
+        Under the hood it stays dead simple. Each pie is just a folder of plain Markdown and photos compiled into
+        fast static HTML with <strong>Astro</strong> and automatically deployed to <strong>GitHub Pages</strong>—complete
+        with resized WebP images, RSS, an XML sitemap, and structured Recipe SEO metadata.
       </p>
     </div>
   </article>
 </BaseLayout>
-
-<style>
-  pre {
-    padding: 0.9rem 1.2rem;
-    border-radius: var(--radius-sm);
-    background: var(--bg-linen);
-    border: 1px dashed var(--line-strong);
-    overflow-x: auto;
-    font-family: var(--font-mono);
-    font-size: var(--text-sm);
-  }
-</style>
