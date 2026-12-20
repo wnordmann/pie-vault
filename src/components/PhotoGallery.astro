@@ -1,0 +1,77 @@
+---
+import { Image, getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { STAGE_LABELS } from '../config/site';
+
+export interface GalleryItem {
+  image: ImageMetadata;
+  alt: string;
+  caption?: string;
+  stage?: 'hero' | 'prep' | 'crust' | 'filling' | 'bake' | 'slice' | 'vibe';
+  pieTitle?: string;
+  pieUrl?: string;
+}
+
+interface Props {
+  items: GalleryItem[];
+  galleryId?: string;
+}
+
+const { items, galleryId = 'pie-gallery' } = Astro.props;
+
+const prepared = await Promise.all(
+  items.map(async (item) => {
+    const full = await getImage({
+      src: item.image,
+      width: 1600,
+      format: 'webp',
+      quality: 84,
+    });
+    return {
+      ...item,
+      fullSrc: full.src,
+      stageLabel: item.stage ? STAGE_LABELS[item.stage] : 'Kitchen Photo',
+    };
+  }),
+);
+---
+
+<div class="polaroid-grid" data-lightbox-group={galleryId}>
+  {prepared.map((item, idx) => (
+    <figure class="polaroid reveal-on-scroll" data-stage={item.stage ?? 'vibe'}>
+      <button
+        class="polaroid__trigger"
+        type="button"
+        data-lightbox-open
+        data-lightbox-index={idx}
+        data-lightbox-group-id={galleryId}
+        data-full-src={item.fullSrc}
+        data-alt={item.alt}
+        data-caption={item.caption ?? item.alt}
+        data-stage-label={item.stageLabel}
+        data-pie-title={item.pieTitle ?? ''}
+        data-pie-url={item.pieUrl ?? ''}
+        aria-label={`Open full view: ${item.alt}`}
+      >
+        <Image
+          src={item.image}
+          alt={item.alt}
+          widths={[360, 620]}
+          sizes="(min-width: 60rem) 320px, (min-width: 38rem) 46vw, 100vw"
+          loading="lazy"
+        />
+      </button>
+      <figcaption>
+        <div class="polaroid__meta">
+          <span>{item.stageLabel}</span>
+          {item.pieTitle && item.pieUrl && (
+            <a href={item.pieUrl} style="text-transform: none; letter-spacing: 0;">
+              {item.pieTitle}
+            </a>
+          )}
+        </div>
+        {item.caption && <p class="polaroid__caption">{item.caption}</p>}
+      </figcaption>
+    </figure>
+  ))}
+</div>

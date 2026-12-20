@@ -1,0 +1,198 @@
+---
+import { SITE } from '../config/site';
+import { formatPieNumber, getPieUrl, type PieEntry } from '../utils/pies';
+
+interface Props {
+  pies: PieEntry[];
+  size?: number;
+}
+
+const { pies, size = 340 } = Astro.props;
+
+const pieByNumber = new Map<number, PieEntry>();
+for (const pie of pies) {
+  pieByNumber.set(pie.data.pieNumber, pie);
+}
+
+const cx = 180;
+const cy = 180;
+const outerR = 152;
+const innerR = 66;
+const totalSlots = SITE.goal;
+const gapDeg = 2.4;
+const stepDeg = 360 / totalSlots;
+
+function polar(r: number, deg: number) {
+  const rad = ((deg - 90) * Math.PI) / 180;
+  return {
+    x: cx + r * Math.cos(rad),
+    y: cy + r * Math.sin(rad),
+  };
+}
+
+function makeWedgePath(slotIndex: number): string {
+  const start = slotIndex * stepDeg + gapDeg / 2;
+  const end = (slotIndex + 1) * stepDeg - gapDeg / 2;
+  const oStart = polar(outerR, start);
+  const oEnd = polar(outerR, end);
+  const iEnd = polar(innerR, end);
+  const iStart = polar(innerR, start);
+  return [
+    `M ${oStart.x.toFixed(2)} ${oStart.y.toFixed(2)}`,
+    `A ${outerR} ${outerR} 0 0 1 ${oEnd.x.toFixed(2)} ${oEnd.y.toFixed(2)}`,
+    `L ${iEnd.x.toFixed(2)} ${iEnd.y.toFixed(2)}`,
+    `A ${innerR} ${innerR} 0 0 0 ${iStart.x.toFixed(2)} ${iStart.y.toFixed(2)}`,
+    'Z',
+  ].join(' ');
+}
+
+const seasonColorMap: Record<string, string> = {
+  winter: 'var(--season-winter)',
+  spring: 'var(--season-spring)',
+  summer: 'var(--season-summer)',
+  autumn: 'var(--season-autumn)',
+};
+
+const slots = Array.from({ length: totalSlots }, (_, idx) => {
+  const num = idx + 1;
+  const pie = pieByNumber.get(num);
+  return {
+    num,
+    pie,
+    path: makeWedgePath(idx),
+    fill: pie ? seasonColorMap[pie.data.season] : 'var(--bg-linen)',
+  };
+});
+
+const bakedCount = pies.length;
+const pct = Math.round((bakedCount / totalSlots) * 100);
+---
+
+<figure class="pie-wheel" style={`max-width: ${size}px; margin: 0 auto;`}>
+  <svg
+    viewBox="0 0 360 360"
+    role="img"
+    aria-label={`2027 Pie progress wheel: ${bakedCount} of ${totalSlots} pies baked (${pct}%)`}
+    style="width: 100%; height: auto;"
+  >
+    {/* Subtle scalloped outer crust ring */}
+    <circle
+      cx={cx}
+      cy={cy}
+      r={164}
+      fill="none"
+      stroke="var(--line-strong)"
+      stroke-width="2"
+      stroke-dasharray="5 4"
+      opacity="0.7"
+    />
+
+    {slots.map((slot) =>
+      slot.pie ? (
+        <a href={getPieUrl(slot.pie)} aria-label={`${formatPieNumber(slot.num)} ${slot.pie.data.title}`}>
+          <path
+            d={slot.path}
+            fill={slot.fill}
+            stroke="var(--bg-paper)"
+            stroke-width="1.5"
+            class="wheel-wedge wheel-wedge--baked"
+          >
+            <title>{`${formatPieNumber(slot.num)}: ${slot.pie.data.title} (${slot.pie.data.feelings.overall}/5)`}</title>
+          </path>
+        </a>
+      ) : (
+        <path
+          d={slot.path}
+          fill="var(--bg-linen)"
+          stroke="var(--line-strong)"
+          stroke-width="1"
+          stroke-dasharray="3 2.5"
+          opacity="0.62"
+          class="wheel-wedge wheel-wedge--empty"
+        >
+          <title>{`Slot ${formatPieNumber(slot.num)} — unbaked`}</title>
+        </path>
+      ),
+    )}
+
+    {/* Center hub */}
+    <circle cx={cx} cy={cy} r={58} fill="var(--bg-card)" stroke="var(--line-strong)" stroke-width="1.5" />
+    <text
+      x={cx}
+      y={cy - 8}
+      text-anchor="middle"
+      font-family="Fraunces, Georgia, serif"
+      font-size="30"
+      font-weight="800"
+      fill="var(--accent-crust)"
+    >
+      {bakedCount}/{totalSlots}
+    </text>
+    <text
+      x={cx}
+      y={cy + 16}
+      text-anchor="middle"
+      font-family="JetBrains Mono, monospace"
+      font-size="11"
+      letter-spacing="1.8"
+      fill="var(--text-muted)"
+    >
+      {pct}% OF {SITE.year}
+    </text>
+    <text
+      x={cx}
+      y={cy + 32}
+      text-anchor="middle"
+      font-family="JetBrains Mono, monospace"
+      font-size="9.5"
+      letter-spacing="1.2"
+      fill="var(--text-muted)"
+    >
+      GOAL
+    </text>
+  </svg>
+  <figcaption class="pie-wheel__legend">
+    <span><i style="background: var(--season-winter);"></i> Winter</span>
+    <span><i style="background: var(--season-spring);"></i> Spring</span>
+    <span><i style="background: var(--season-summer);"></i> Summer</span>
+    <span><i style="background: var(--season-autumn);"></i> Autumn</span>
+  </figcaption>
+</figure>
+
+<style>
+  .wheel-wedge--baked {
+    transition: opacity 0.18s ease, transform 0.22s ease;
+    transform-origin: 180px 180px;
+  }
+
+  .wheel-wedge--baked:hover {
+    opacity: 0.85;
+    transform: scale(1.03);
+  }
+
+  .pie-wheel__legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.65rem 1rem;
+    margin-top: 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+  }
+
+  .pie-wheel__legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .pie-wheel__legend i {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+  }
+</style>

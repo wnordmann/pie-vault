@@ -1,0 +1,99 @@
+import { getCollection, type CollectionEntry } from 'astro:content';
+import { SITE } from '../config/site';
+
+export type PieEntry = CollectionEntry<'pies'>;
+
+export async function getPublishedPies(): Promise<PieEntry[]> {
+  const entries = await getCollection('pies', ({ data }) => !data.draft);
+  return entries.sort((a, b) => a.data.pieNumber - b.data.pieNumber);
+}
+
+export function formatPieNumber(num: number): string {
+  return `#${String(num).padStart(2, '0')}`;
+}
+
+const BASE = import.meta.env.BASE_URL.endsWith('/')
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
+
+export function withBase(path: string): string {
+  return `${BASE}${path.replace(/^\/+/, '')}`;
+}
+
+export function getPieUrl(pie: PieEntry): string {
+  return withBase(`/pies/${pie.id}/`);
+}
+
+export function formatBakedDate(date: Date): string {
+  return new Intl.DateTimeFormat('en-US', {
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(date);
+}
+
+export function formatShortDate(date: Date): string {
+  return new Intl.DateTimeFormat('en-US', {
+    month: 'short',
+    day: 'numeric',
+    timeZone: 'UTC',
+  }).format(date);
+}
+
+export function renderStars(score: number): string {
+  const rounded = Math.round(score);
+  return '★'.repeat(Math.max(0, Math.min(5, rounded))) + '☆'.repeat(Math.max(0, 5 - rounded));
+}
+
+export interface PieStats {
+  bakedCount: number;
+  remaining: number;
+  percentComplete: number;
+  avgOverall: number;
+  avgCrust: number;
+  avgFilling: number;
+  avgDifficulty: number;
+  seasons: Record<'winter' | 'spring' | 'summer' | 'autumn', number>;
+  categories: Record<string, number>;
+  bakeAgain: Record<'absolutely' | 'with-tweaks' | 'one-and-done', number>;
+  totalPhotos: number;
+}
+
+export function computePieStats(pies: PieEntry[]): PieStats {
+  const bakedCount = pies.length;
+  const remaining = Math.max(0, SITE.goal - bakedCount);
+  const percentComplete = Math.round((bakedCount / SITE.goal) * 100);
+
+  const avg = (selector: (pie: PieEntry) => number) => {
+    if (bakedCount === 0) return 0;
+    const sum = pies.reduce((acc, pie) => acc + selector(pie), 0);
+    return Math.round((sum / bakedCount) * 10) / 10;
+  };
+
+  const seasons = { winter: 0, spring: 0, summer: 0, autumn: 0 };
+  const categories: Record<string, number> = {};
+  const bakeAgain = { absolutely: 0, 'with-tweaks': 0, 'one-and-done': 0 };
+  let totalPhotos = 0;
+
+  for (const pie of pies) {
+    seasons[pie.data.season] += 1;
+    categories[pie.data.category] = (categories[pie.data.category] ?? 0) + 1;
+    bakeAgain[pie.data.feelings.bakeAgain] += 1;
+    totalPhotos += 1 + pie.data.gallery.length;
+  }
+
+  return {
+    bakedCount,
+    remaining,
+    percentComplete,
+    avgOverall: avg((p) => p.data.feelings.overall),
+    avgCrust: avg((p) => p.data.feelings.crustFlakiness),
+    avgFilling: avg((p) => p.data.feelings.fillingBalance),
+    avgDifficulty: avg((p) => p.data.feelings.difficulty),
+    seasons,
+    categories,
+    bakeAgain,
+    totalPhotos,
+  };
+}

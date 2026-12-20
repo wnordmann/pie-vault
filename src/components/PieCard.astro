@@ -1,0 +1,65 @@
+---
+import { Image } from 'astro:assets';
+import { CATEGORY_LABELS, SEASON_LABELS } from '../config/site';
+import {
+  formatPieNumber,
+  formatShortDate,
+  getPieUrl,
+  renderStars,
+  type PieEntry,
+} from '../utils/pies';
+
+interface Props {
+  pie: PieEntry;
+  isHero?: boolean;
+}
+
+const { pie, isHero = false } = Astro.props;
+const url = getPieUrl(pie);
+const seasonLabel = SEASON_LABELS[pie.data.season];
+const categoryLabel = CATEGORY_LABELS[pie.data.category];
+---
+
+<div
+  class="pie-card-wrap reveal-on-scroll"
+  data-season={pie.data.season}
+  data-category={pie.data.category}
+>
+  <article class="pie-card">
+    <a class="pie-card__media" href={url} aria-label={`Read about ${pie.data.title}`}>
+      <Image
+        src={pie.data.heroImage}
+        alt={pie.data.heroAlt}
+        widths={isHero ? [560, 880, 1200] : [400, 640]}
+        sizes={isHero ? '(min-width: 58rem) 560px, 100vw' : '(min-width: 60rem) 360px, 100vw'}
+        fetchpriority={isHero ? 'high' : undefined}
+        loading={isHero ? 'eager' : 'lazy'}
+        style={`view-transition-name: pie-hero-${pie.id};`}
+      />
+      <span class="pie-card__stamp">{formatPieNumber(pie.data.pieNumber)}</span>
+    </a>
+
+    <div class="pie-card__body">
+      <div class="pie-card__meta">
+        <span class={`pill pill--${pie.data.season}`}>{seasonLabel}</span>
+        <span class="pill">{categoryLabel}</span>
+        <span>{formatShortDate(pie.data.bakedDate)}</span>
+      </div>
+
+      <h3 class="pie-card__title">
+        <a href={url}>{pie.data.title}</a>
+      </h3>
+
+      <p class="pie-card__summary">{pie.data.summary}</p>
+
+      <div class="pie-card__footer">
+        <span title={`Overall rating ${pie.data.feelings.overall} out of 5`}>
+          <span class="rating-stars" aria-hidden="true">{renderStars(pie.data.feelings.overall)}</span>
+          <span class="sr-only">Rated {pie.data.feelings.overall} out of 5</span>
+          <strong> {pie.data.feelings.overall.toFixed(1)}</strong>
+        </span>
+        <span class="mono" style="color: var(--text-muted);">{pie.data.feelings.mood}</span>
+      </div>
+    </div>
+  </article>
+</div>

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://wnordmann.github.io/pie-vault/sitemap-index.xml

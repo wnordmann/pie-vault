@@ -1,0 +1,95 @@
+---
+import { formatPieNumber, type PieEntry } from '../utils/pies';
+
+interface Props {
+  pie: PieEntry;
+}
+
+const { pie } = Astro.props;
+const { recipe, pieNumber, title } = pie.data;
+const specs = [
+  { label: 'Yield', value: recipe.yield },
+  { label: 'Prep', value: recipe.prepTime },
+  { label: 'Bake', value: recipe.bakeTime },
+  ...(recipe.chillTime ? [{ label: 'Chill', value: recipe.chillTime }] : []),
+  { label: 'Oven Temp', value: recipe.ovenTemp },
+  { label: 'Pan', value: recipe.panSize },
+];
+---
+
+<section id="recipe" aria-labelledby="recipe-heading">
+  <div class="recipe-card reveal-on-scroll">
+    <div class="crimp-edge-top" aria-hidden="true" />
+    <div class="recipe-card__inner">
+      <div class="recipe-card__head">
+        <div>
+          <span class="eyebrow">Tested Recipe · {formatPieNumber(pieNumber)}</span>
+          <h2 id="recipe-heading" style="font-size: var(--text-xl); margin-top: 0.2rem;">{title}</h2>
+        </div>
+        <button class="btn no-print" type="button" data-print-recipe>
+          ⎙ Print Recipe
+        </button>
+      </div>
+
+      <dl class="recipe-specs" style="margin-top: 0;">
+        {specs.map((spec) => (
+          <div>
+            <dt class="recipe-spec__label">{spec.label}</dt>
+            <dd class="recipe-spec__val" style="margin: 0.15rem 0 0;">{spec.value}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <div class="recipe-grid">
+        <div>
+          <h3 style="font-size: var(--text-lg); margin-bottom: var(--space-4);">Ingredients</h3>
+          {recipe.ingredients.map((group) => (
+            <div class="ingredient-group">
+              <h3>{group.group}</h3>
+              <ul class="ingredient-list">
+                {group.items.map((item) => (
+                  <li class="ingredient-item">
+                    <label>
+                      <input type="checkbox" />
+                      <span>{item}</span>
+                    </label>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+
+        <div>
+          <h3 style="font-size: var(--text-lg); margin-bottom: var(--space-4);">Instructions</h3>
+          <ol class="instruction-list">
+            {recipe.instructions.map((step) => (
+              <li>
+                <div>
+                  {step.title && <span class="instruction-title">{step.title}</span>}
+                  <span>{step.text}</span>
+                </div>
+              </li>
+            ))}
+          </ol>
+
+          {recipe.bakerNotes.length > 0 && (
+            <aside class="baker-notes" aria-label="Baker notes">
+              <h3>Baker’s Notes</h3>
+              <ul>
+                {recipe.bakerNotes.map((note) => <li>{note}</li>)}
+              </ul>
+            </aside>
+          )}
+        </div>
+      </div>
+    </div>
+    <div class="crimp-edge-bottom" aria-hidden="true" />
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll('[data-print-recipe]').forEach((btn) => {
+    btn.addEventListener('click', () => window.print());
+  });
+</script>

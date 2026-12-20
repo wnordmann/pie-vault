@@ -1,0 +1,87 @@
+---
+import { BAKE_AGAIN_LABELS } from '../config/site';
+import { renderStars, type PieEntry } from '../utils/pies';
+
+interface Props {
+  feelings: PieEntry['data']['feelings'];
+}
+
+const { feelings } = Astro.props;
+const stampLabel = BAKE_AGAIN_LABELS[feelings.bakeAgain];
+const meters = [
+  { label: 'Crust Flakiness', value: feelings.crustFlakiness, mod: '' },
+  { label: 'Filling Balance', value: feelings.fillingBalance, mod: 'meter__fill--sage' },
+  { label: 'Effort / Difficulty', value: feelings.difficulty, mod: 'meter__fill--berry' },
+];
+---
+
+<section id="feelings" class="feelings-section" aria-labelledby="feelings-heading">
+  <div class="section-heading">
+    <div>
+      <span class="eyebrow">Baker’s Reflection</span>
+      <h2 id="feelings-heading">How I Felt About This Pie</h2>
+    </div>
+    <span class="pill">{feelings.mood}</span>
+  </div>
+
+  <div class="feelings-card reveal-on-scroll">
+    <div class="feelings-card__header">
+      <div>
+        <div class="feelings-score">
+          <span class="feelings-score__num">{feelings.overall.toFixed(1)}</span>
+          <span class="feelings-score__den">/ 5.0</span>
+        </div>
+        <div class="rating-stars" aria-label={`Overall score ${feelings.overall} out of 5`}>
+          {renderStars(feelings.overall)}
+        </div>
+      </div>
+
+      <span class={`stamp stamp--${feelings.bakeAgain}`}>{stampLabel}</span>
+    </div>
+
+    <p class="feelings-verdict">“{feelings.verdict}”</p>
+
+    <div class="meters-grid">
+      {meters.map((meter) => (
+        <div>
+          <div class="meter__head">
+            <span>{meter.label}</span>
+            <strong>{meter.value} / 5</strong>
+          </div>
+          <div
+            class="meter__track"
+            role="progressbar"
+            aria-label={meter.label}
+            aria-valuemin="0"
+            aria-valuemax="5"
+            aria-valuenow={meter.value}
+          >
+            <div class={`meter__fill ${meter.mod}`} style={`width: ${(meter.value / 5) * 100}%;`} />
+          </div>
+        </div>
+      ))}
+    </div>
+
+    {(feelings.highlights.length > 0 || feelings.lessonsLearned.length > 0) && (
+      <div class="notes-columns">
+        {feelings.highlights.length > 0 && (
+          <div>
+            <h3 style="color: var(--accent-sage);">✦ What Sang</h3>
+            <ul>
+              {feelings.highlights.map((item) => <li>{item}</li>)}
+            </ul>
+          </div>
+        )}
+
+        {feelings.lessonsLearned.length > 0 && (
+          <div>
+            <h3 style="color: var(--accent-crust);">✎ Next Time</h3>
+            <ul>
+              {feelings.lessonsLearned.map((item) => <li>{item}</li>)}
+            </ul>
+          </div>
+        )}
+      </div>
+    )}
+  </div>
+</section>

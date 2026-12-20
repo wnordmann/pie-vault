@@ -1,0 +1,49 @@
+---
+import { SITE } from '../config/site';
+import { withBase } from '../utils/pies';
+
+interface Props {
+  bakedCount: number;
+}
+
+const { bakedCount } = Astro.props;
+const remaining = Math.max(0, SITE.goal - bakedCount);
+---
+
+<footer class="site-footer crimp-top">
+  <div class="container">
+    <div class="site-footer__inner">
+      <div>
+        <h2>{SITE.title} — {SITE.year}</h2>
+        <p>
+          One homemade pie at a time, twenty-five slices of patience before December rings out.
+          Currently <strong>{bakedCount} baked</strong>, with <strong>{remaining} waiting</strong> in the oven queue.
+        </p>
+      </div>
+
+      <div>
+        <h2>Explore the Almanac</h2>
+        <ul>
+          <li><a href={withBase('/')}>Latest Bakes</a></li>
+          <li><a href={withBase('/tracker/')}>25-Pie Stamp Tracker</a></li>
+          <li><a href={withBase('/gallery/')}>The Photo Pantry</a></li>
+          <li><a href={withBase('/about/')}>Scoring Rubric & Workflow</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h2>Feeds & SEO</h2>
+        <ul>
+          <li><a href={withBase('/rss.xml')}>RSS Feed</a></li>
+          <li><a href={withBase('/sitemap-index.xml')}>XML Sitemap</a></li>
+          <li><span>Built with Markdown, static HTML & warm butter.</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="site-footer__bottom">
+      <span>© {SITE.year} {SITE.title} · {SITE.author}</span>
+      <span>{bakedCount} / {SITE.goal} Pies Logged</span>
+    </div>
+  </div>
+</footer>

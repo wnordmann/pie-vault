@@ -1,0 +1,61 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+---
+
+<BaseLayout
+  title="About the Challenge"
+  description={`How the ${SITE.year} 25-pie challenge works, how each pie is scored, and how new Markdown entries are added.`}
+>
+  <article class="container" style="padding-block: var(--space-7); max-width: 52rem;">
+    <header style="margin-bottom: var(--space-6);">
+      <span class="eyebrow">The Manifesto</span>
+      <h1 style="font-size: var(--text-2xl); margin: 0.35rem 0 0.75rem;">Why 25 Pies in {SITE.year}?</h1>
+      <p style="font-size: var(--text-lg); font-family: var(--font-display); font-style: italic; color: var(--text-muted);">
+        Roughly one pie every two weeks—enough momentum to sharpen the crust, slow enough to actually savor the crumb.
+      </p>
+    </header>
+
+    <div class="prose">
+      <p>
+        I wanted a single quiet corner on the web to remember the rhythm of a year spent rolling cold butter,
+        chasing seasonal fruit, and sharing warm slices across the table. Not a cluttered recipe site buried under
+        pop-ups—just a fast, tactile baking almanac where the photos shine and the notes stay honest.
+      </p>
+
+      <h2>How Every Pie Is Scored</h2>
+      <ul>
+        <li><strong>Crust Flakiness (1–5):</strong> Did the butter stay layered? Did the bottom bake crisp instead of soggy?</li>
+        <li><strong>Filling Balance (1–5):</strong> Acidity, spice, sweetness, and clean sliceability after resting.</li>
+        <li><strong>Difficulty (1–5):</strong> Honest measure of active fuss, lattice weaving, or temperature juggling.</li>
+        <li><strong>Bake Again Stamp:</strong> Every bake earns one of three ink stamps — <em>Would Bake Again</em>, <em>With Tweaks</em>, or <em>One &amp; Done</em>.</li>
+      </ul>
+
+      <h2>Drop-a-Folder Publishing</h2>
+      <p>
+        Every pie lives inside its own folder in <code>src/content/pies/</code> containing one <code>index.md</code>
+        file and any photographs you took during the bake. Push the folder to Git and the static site rebuilds with
+        automatically resized WebP images, sitemap entries, RSS updates, and rich Schema.org recipe metadata.
+      </p>
+
+      <pre><code>npm run new-pie -- "04-key-lime"</code></pre>
+
+      <p>
+        Drop <code>hero.jpg</code> and any process shots next to the generated <code>index.md</code>, flip
+        <code>draft: false</code>, and it rolls straight onto the front page, Photo Pantry, and 25-wedge progress wheel.
+      </p>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  pre {
+    padding: 0.9rem 1.2rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg-linen);
+    border: 1px dashed var(--line-strong);
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+  }
+</style>

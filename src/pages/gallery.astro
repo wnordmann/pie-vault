@@ -1,0 +1,78 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PhotoGallery, { type GalleryItem } from '../components/PhotoGallery.astro';
+import { STAGE_LABELS, SITE } from '../config/site';
+import { formatPieNumber, getPieUrl, getPublishedPies } from '../utils/pies';
+
+const pies = await getPublishedPies();
+
+const allPhotos: GalleryItem[] = pies.flatMap((pie) => {
+  const pieLabel = `${formatPieNumber(pie.data.pieNumber)} ${pie.data.title}`;
+  const pieUrl = getPieUrl(pie);
+  return [
+    {
+      image: pie.data.heroImage,
+      alt: pie.data.heroAlt,
+      caption: pie.data.summary,
+      stage: 'hero' as const,
+      pieTitle: pieLabel,
+      pieUrl,
+    },
+    ...pie.data.gallery.map((g) => ({
+      image: g.image,
+      alt: g.alt,
+      caption: g.caption,
+      stage: g.stage ?? ('vibe' as const),
+      pieTitle: pieLabel,
+      pieUrl,
+    })),
+  ];
+});
+
+const usedStages = [...new Set(allPhotos.map((p) => p.stage ?? 'vibe'))];
+---
+
+<BaseLayout
+  title="Photo Pantry"
+  description={`Every pie photograph from the ${SITE.year} baking challenge — finished bakes, flaky slices, and kitchen prep.`}
+>
+  <section class="container" style="padding-block: var(--space-7);">
+    <header style="margin-bottom: var(--space-6);">
+      <span class="eyebrow">Contact Sheet · {allPhotos.length} Photographs</span>
+      <h1 style="font-size: var(--text-2xl); margin: 0.35rem 0 0.75rem;">The Photo Pantry</h1>
+      <p style="max-width: 56ch; color: var(--text-muted); margin: 0;">
+        Every golden crimp, bubbling fruit edge, and cross-section slice collected across the {SITE.year} pie vault.
+        Click any polaroid to open the full-resolution lightbox and navigate with arrow keys.
+      </p>
+    </header>
+
+    <div class="filter-bar" role="group" aria-label="Filter photos by stage">
+      <span class="filter-bar__label">Stage:</span>
+      <button class="filter-btn" type="button" data-stage-filter="all" aria-pressed="true">
+        All ({allPhotos.length})
+      </button>
+      {usedStages.map((stage) => (
+        <button class="filter-btn" type="button" data-stage-filter={stage} aria-pressed="false">
+          {STAGE_LABELS[stage]}
+        </button>
+      ))}
+    </div>
+
+    <PhotoGallery items={allPhotos} galleryId="photo-pantry" />
+  </section>
+</BaseLayout>
+
+<script>
+  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-stage-filter]'));
+  const figures = Array.from(document.querySelectorAll<HTMLElement>('[data-lightbox-group="photo-pantry"] > figure'));
+
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const stage = btn.dataset.stageFilter;
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      figures.forEach((fig) => {
+        fig.hidden = stage !== 'all' && fig.dataset.stage !== stage;
+      });
+    });
+  });
+</script>

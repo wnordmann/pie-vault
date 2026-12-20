@@ -1,0 +1,83 @@
+---
+import '../styles/tokens.css';
+import '../styles/global.css';
+import '../styles/craft.css';
+import SeoHead from '../components/SeoHead.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import LightboxDialog from '../components/LightboxDialog.astro';
+import { getPublishedPies } from '../utils/pies';
+
+interface Props {
+  title: string;
+  description: string;
+  image?: string;
+  imageAlt?: string;
+  ogType?: 'website' | 'article';
+  publishedTime?: string;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  showProgress?: boolean;
+}
+
+const {
+  title,
+  description,
+  image,
+  imageAlt,
+  ogType,
+  publishedTime,
+  jsonLd,
+  showProgress = false,
+} = Astro.props;
+
+const pies = await getPublishedPies();
+const bakedCount = pies.length;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <SeoHead
+      title={title}
+      description={description}
+      image={image}
+      imageAlt={imageAlt}
+      ogType={ogType}
+      publishedTime={publishedTime}
+      jsonLd={jsonLd}
+    />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    {showProgress && <div id="reading-progress" aria-hidden="true" />}
+
+    <SiteHeader bakedCount={bakedCount} />
+
+    <main id="main-content">
+      <slot />
+    </main>
+
+    <SiteFooter bakedCount={bakedCount} />
+    <LightboxDialog />
+
+    {showProgress && (
+      <script>
+        if (
+          !CSS.supports('animation-timeline', 'scroll()') &&
+          matchMedia('(prefers-reduced-motion: no-preference)').matches
+        ) {
+          const progress = document.querySelector<HTMLElement>('#reading-progress');
+          if (progress) {
+            const update = () => {
+              const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+              const pct = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
+              progress.style.transform = `scaleX(${pct})`;
+            };
+            window.addEventListener('scroll', update, { passive: true });
+            update();
+          }
+        }
+      </script>
+    )}
+  </body>
+</html>

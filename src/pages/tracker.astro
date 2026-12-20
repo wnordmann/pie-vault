@@ -1,0 +1,318 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PieProgressWheel from '../components/PieProgressWheel.astro';
+import { BAKE_AGAIN_LABELS, CATEGORY_LABELS, SEASON_LABELS, SITE } from '../config/site';
+import {
+  computePieStats,
+  formatPieNumber,
+  formatShortDate,
+  getPieUrl,
+  renderStars,
+  getPublishedPies,
+} from '../utils/pies';
+
+const pies = await getPublishedPies();
+const stats = computePieStats(pies);
+const pieByNumber = new Map(pies.map((p) => [p.data.pieNumber, p]));
+const slots = Array.from({ length: SITE.goal }, (_, i) => ({
+  num: i + 1,
+  pie: pieByNumber.get(i + 1),
+}));
+
+const hallOfCrust = [...pies].sort((a, b) => b.data.feelings.overall - a.data.feelings.overall);
+---
+
+<BaseLayout
+  title="25-Pie Tracker"
+  description={`Live progress ledger for the ${SITE.year} goal of baking ${SITE.goal} handmade pies.`}
+>
+  <section class="container tracker-page">
+    <header class="tracker-hero">
+      <div>
+        <span class="eyebrow">Challenge Ledger · {SITE.year}</span>
+        <h1 style="font-size: var(--text-2xl); margin: 0.35rem 0 0.75rem;">25-Pie Tracker</h1>
+        <p style="max-width: 52ch; color: var(--text-muted);">
+          Every slot from #01 to #25 mapped out across the year. Baked slots lock in a thumbnail,
+          season stamp, and score; dashed slots are waiting for their turn on the pastry board.
+        </p>
+
+        <div class="tracker-kpis">
+          <div class="kpi-box">
+            <span class="kpi-box__val">{stats.bakedCount} / {SITE.goal}</span>
+            <span class="kpi-box__lbl">Completed ({stats.percentComplete}%)</span>
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-box__val">{stats.avgCrust.toFixed(1)}</span>
+            <span class="kpi-box__lbl">Avg Crust Flakiness</span>
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-box__val">{stats.avgFilling.toFixed(1)}</span>
+            <span class="kpi-box__lbl">Avg Filling Balance</span>
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-box__val">{stats.bakeAgain.absolutely}</span>
+            <span class="kpi-box__lbl">Would Bake Again</span>
+          </div>
+        </div>
+      </div>
+
+      <PieProgressWheel pies={pies} size={320} />
+    </header>
+
+    <section aria-labelledby="ledger-heading">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">Slots #01 – #{SITE.goal}</span>
+          <h2 id="ledger-heading">The Full Stamp Card</h2>
+        </div>
+      </div>
+
+      <div class="ledger-grid">
+        {slots.map((slot) =>
+          slot.pie ? (
+            <a class="ledger-slot ledger-slot--baked" href={getPieUrl(slot.pie)}>
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span class="ledger-slot__num" style="color: var(--accent-crust);">{formatPieNumber(slot.num)}</span>
+                <span class="mono" style="font-size: 0.68rem; color: var(--accent-butter);">
+                  ★ {slot.pie.data.feelings.overall.toFixed(1)}
+                </span>
+              </div>
+              <Image
+                src={slot.pie.data.heroImage}
+                alt={slot.pie.data.heroAlt}
+                width={240}
+                height={180}
+                class="ledger-slot__thumb"
+                loading="lazy"
+              />
+              <span class="ledger-slot__title">{slot.pie.data.title}</span>
+              <span class="mono" style="font-size: 0.64rem; color: var(--text-muted); margin-top: 0.2rem;">
+                {formatShortDate(slot.pie.data.bakedDate)}
+              </span>
+            </a>
+          ) : (
+            <div class="ledger-slot">
+              <span class="ledger-slot__num">{formatPieNumber(slot.num)}</span>
+              <span class="ledger-slot__empty">Awaiting Dough</span>
+            </div>
+          ),
+        )}
+      </div>
+    </section>
+
+    <div class="tracker-splits">
+      <section class="panel" aria-labelledby="season-breakdown-heading">
+        <h2 id="season-breakdown-heading" style="font-size: var(--text-lg); margin-bottom: var(--space-4);">
+          By Season
+        </h2>
+        <div class="breakdown-list">
+          {(['winter', 'spring', 'summer', 'autumn'] as const).map((season) => (
+            <div>
+              <div class="meter__head">
+                <span>{SEASON_LABELS[season]}</span>
+                <strong>{stats.seasons[season]}</strong>
+              </div>
+              <div class="meter__track">
+                <div
+                  class="meter__fill"
+                  style={`width: ${stats.bakedCount > 0 ? (stats.seasons[season] / stats.bakedCount) * 100 : 0}%; background: var(--season-${season});`}
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="category-breakdown-heading">
+        <h2 id="category-breakdown-heading" style="font-size: var(--text-lg); margin-bottom: var(--space-4);">
+          By Style
+        </h2>
+        <div class="breakdown-list">
+          {Object.entries(CATEGORY_LABELS).map(([key, label]) => {
+            const count = stats.categories[key] ?? 0;
+            return (
+              <div>
+                <div class="meter__head">
+                  <span>{label}</span>
+                  <strong>{count}</strong>
+                </div>
+                <div class="meter__track">
+                  <div
+                    class="meter__fill meter__fill--sage"
+                    style={`width: ${stats.bakedCount > 0 ? (count / stats.bakedCount) * 100 : 0}%;`}
+                  />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="verdict-breakdown-heading">
+        <h2 id="verdict-breakdown-heading" style="font-size: var(--text-lg); margin-bottom: var(--space-4);">
+          Bake Again Verdict
+        </h2>
+        <div class="breakdown-list">
+          {(['absolutely', 'with-tweaks', 'one-and-done'] as const).map((key) => (
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;">
+              <span class={`stamp stamp--${key}`} style="transform: none; font-size: 0.66rem;">
+                {BAKE_AGAIN_LABELS[key]}
+              </span>
+              <strong class="mono" style="font-size: 1.1rem;">{stats.bakeAgain[key]}</strong>
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
+
+    <section aria-labelledby="hall-heading">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">Leaderboard</span>
+          <h2 id="hall-heading">Hall of Crust</h2>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="hall-table">
+          <thead>
+            <tr>
+              <th>Pie</th>
+              <th>Style</th>
+              <th>Mood</th>
+              <th>Crust</th>
+              <th>Filling</th>
+              <th>Overall</th>
+            </tr>
+          </thead>
+          <tbody>
+            {hallOfCrust.map((pie) => (
+              <tr>
+                <td>
+                  <a href={getPieUrl(pie)} style="font-family: var(--font-display); font-weight: 600; text-decoration: none;">
+                    {formatPieNumber(pie.data.pieNumber)} {pie.data.title}
+                  </a>
+                </td>
+                <td><span class="pill">{CATEGORY_LABELS[pie.data.category]}</span></td>
+                <td style="color: var(--text-muted); font-size: var(--text-sm);">{pie.data.feelings.mood}</td>
+                <td class="mono">{pie.data.feelings.crustFlakiness}/5</td>
+                <td class="mono">{pie.data.feelings.fillingBalance}/5</td>
+                <td class="mono">
+                  <span class="rating-stars" aria-hidden="true">{renderStars(pie.data.feelings.overall)}</span>{' '}
+                  <strong>{pie.data.feelings.overall.toFixed(1)}</strong>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </section>
+</BaseLayout>
+
+<style>
+  .tracker-page {
+    padding-block: var(--space-7);
+    display: grid;
+    gap: var(--space-7);
+  }
+
+  .tracker-hero {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-6);
+    align-items: center;
+  }
+
+  @media (min-width: 54rem) {
+    .tracker-hero {
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.85fr);
+    }
+  }
+
+  .tracker-kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: 0.75rem;
+    margin-top: var(--space-5);
+  }
+
+  .kpi-box {
+    padding: 0.85rem 1rem;
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-card);
+  }
+
+  .kpi-box__val {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--accent-crust);
+  }
+
+  .kpi-box__lbl {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    margin-top: 0.2rem;
+  }
+
+  .tracker-splits {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    gap: var(--space-5);
+  }
+
+  .panel {
+    padding: var(--space-5);
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-card);
+  }
+
+  .breakdown-list {
+    display: grid;
+    gap: 0.85rem;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--bg-card);
+    box-shadow: var(--shadow-card);
+  }
+
+  .hall-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+  }
+
+  .hall-table th,
+  .hall-table td {
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .hall-table th {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    background: var(--bg-linen);
+    color: var(--text-muted);
+  }
+
+  .hall-table tr:last-child td {
+    border-bottom: 0;
+  }
+</style>

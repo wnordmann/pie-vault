@@ -1,0 +1,159 @@
+:root {
+  color-scheme: light dark;
+
+  /* Raw light palette — Heirloom Bakery Almanac */
+  --paper-light: #faf5ec;
+  --linen-light: #f2e7d5;
+  --card-light: #fffdf8;
+  --ink-light: #24171d;
+  --ink-muted-light: #5c4a46;
+  --crust-light: #b34722;
+  --crust-hover-light: #943718;
+  --butter-light: #a66d0d;
+  --sage-light: #355841;
+  --berry-light: #8e2947;
+  --border-light: #d9c6af;
+  --border-strong-light: #bda487;
+  --tape-light: rgb(232 213 175 / 0.72);
+  --shadow-light: rgb(58 32 18 / 0.12);
+
+  /* Raw dark palette — Cast-Iron Hearth */
+  --paper-dark: #171210;
+  --linen-dark: #221a17;
+  --card-dark: #2b211d;
+  --ink-dark: #f4ebde;
+  --ink-muted-dark: #c9b7a7;
+  --crust-dark: #e87c52;
+  --crust-hover-dark: #f19873;
+  --butter-dark: #e7b04a;
+  --sage-dark: #82b391;
+  --berry-dark: #e27392;
+  --border-dark: #493830;
+  --border-strong-dark: #695146;
+  --tape-dark: rgb(110 86 66 / 0.65);
+  --shadow-dark: rgb(0 0 0 / 0.42);
+
+  /* Semantic tokens (light fallback first) */
+  --bg-paper: var(--paper-light);
+  --bg-linen: var(--linen-light);
+  --bg-card: var(--card-light);
+  --text-ink: var(--ink-light);
+  --text-muted: var(--ink-muted-light);
+  --accent-crust: var(--crust-light);
+  --accent-crust-hover: var(--crust-hover-light);
+  --accent-butter: var(--butter-light);
+  --accent-sage: var(--sage-light);
+  --accent-berry: var(--berry-light);
+  --accent-on-solid: #fffaf3;
+  --line: var(--border-light);
+  --line-strong: var(--border-strong-light);
+  --tape: var(--tape-light);
+  --shadow-color: var(--shadow-light);
+
+  /* Seasonal wedge & pill colors */
+  --season-winter: #3b5e7c;
+  --season-spring: #3f6d4f;
+  --season-summer: #b84b2a;
+  --season-autumn: #a56414;
+
+  /* Fallback for browsers without light-dark() */
+  @media (prefers-color-scheme: dark) {
+    --bg-paper: var(--paper-dark);
+    --bg-linen: var(--linen-dark);
+    --bg-card: var(--card-dark);
+    --text-ink: var(--ink-dark);
+    --text-muted: var(--ink-muted-dark);
+    --accent-crust: var(--crust-dark);
+    --accent-crust-hover: var(--crust-hover-dark);
+    --accent-butter: var(--butter-dark);
+    --accent-sage: var(--sage-dark);
+    --accent-berry: var(--berry-dark);
+    --accent-on-solid: #1a110d;
+    --line: var(--border-dark);
+    --line-strong: var(--border-strong-dark);
+    --tape: var(--tape-dark);
+    --shadow-color: var(--shadow-dark);
+    --season-winter: #7aa8cf;
+    --season-spring: #82b895;
+    --season-summer: #ea835e;
+    --season-autumn: #e7b04a;
+  }
+
+  @supports (color: light-dark(white, black)) {
+    --bg-paper: light-dark(var(--paper-light), var(--paper-dark));
+    --bg-linen: light-dark(var(--linen-light), var(--linen-dark));
+    --bg-card: light-dark(var(--card-light), var(--card-dark));
+    --text-ink: light-dark(var(--ink-light), var(--ink-dark));
+    --text-muted: light-dark(var(--ink-muted-light), var(--ink-muted-dark));
+    --accent-crust: light-dark(var(--crust-light), var(--crust-dark));
+    --accent-crust-hover: light-dark(var(--crust-hover-light), var(--crust-hover-dark));
+    --accent-butter: light-dark(var(--butter-light), var(--butter-dark));
+    --accent-sage: light-dark(var(--sage-light), var(--sage-dark));
+    --accent-berry: light-dark(var(--berry-light), var(--berry-dark));
+    --accent-on-solid: light-dark(#fffaf3, #1a110d);
+    --line: light-dark(var(--border-light), var(--border-dark));
+    --line-strong: light-dark(var(--border-strong-light), var(--border-strong-dark));
+    --tape: light-dark(var(--tape-light), var(--tape-dark));
+    --shadow-color: light-dark(var(--shadow-light), var(--shadow-dark));
+    --season-winter: light-dark(#3b5e7c, #7aa8cf);
+    --season-spring: light-dark(#3f6d4f, #82b895);
+    --season-summer: light-dark(#b84b2a, #ea835e);
+    --season-autumn: light-dark(#a56414, #e7b04a);
+  }
+
+  /* Native browser UI theming */
+  accent-color: var(--accent-crust);
+  scrollbar-color: var(--line-strong) var(--bg-linen);
+
+  /* Typography — fluid clamp() with max <= 2.5 * min for WCAG 1.4.4 zoom */
+  --font-display: 'Fraunces', 'Iowan Old Style', Georgia, serif;
+  --font-body: 'Newsreader', 'Palatino Linotype', Georgia, serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', monospace;
+
+  --text-xs: clamp(0.75rem, 0.72rem + 0.15vw, 0.85rem);
+  --text-sm: clamp(0.88rem, 0.84rem + 0.2vw, 0.98rem);
+  --text-base: clamp(1rem, 0.96rem + 0.22vw, 1.15rem);
+  --text-lg: clamp(1.2rem, 1.1rem + 0.45vw, 1.5rem);
+  --text-xl: clamp(1.55rem, 1.35rem + 0.9vw, 2.25rem);
+  --text-2xl: clamp(2.1rem, 1.65rem + 2vw, 3.6rem);
+  --text-hero: clamp(2.35rem, 1.75rem + 2.8vw, 4.4rem);
+
+  /* Spacing & radii */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+
+  --radius-sm: 4px;
+  --radius-md: 10px;
+  --radius-lg: 18px;
+  --radius-pill: 999px;
+
+  --container-max: 74rem;
+  --measure: 64ch;
+
+  --shadow-card: 0 10px 28px -12px var(--shadow-color), 0 2px 6px -2px var(--shadow-color);
+  --shadow-lift: 0 18px 38px -14px var(--shadow-color), 0 4px 10px -4px var(--shadow-color);
+}
+
+/* Legacy WebKit scrollbar fallback */
+@supports not (scrollbar-color: auto) {
+  :root::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+  }
+
+  :root::-webkit-scrollbar-track {
+    background: var(--bg-linen);
+  }
+
+  :root::-webkit-scrollbar-thumb {
+    background: var(--line-strong);
+    border-radius: 999px;
+    border: 2px solid var(--bg-linen);
+  }
+}

@@ -1,0 +1,355 @@
+---
+import { getImage } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PieProgressWheel from '../components/PieProgressWheel.astro';
+import PieCard from '../components/PieCard.astro';
+import { CATEGORY_LABELS, SEASON_LABELS, SITE } from '../config/site';
+import {
+  computePieStats,
+  formatPieNumber,
+  getPieUrl,
+  getPublishedPies,
+  withBase,
+} from '../utils/pies';
+
+const pies = await getPublishedPies();
+const stats = computePieStats(pies);
+const latestPie = pies.length > 0 ? pies[pies.length - 1] : undefined;
+const archivePies = [...pies].reverse();
+
+const ogImage = latestPie
+  ? await getImage({ src: latestPie.data.heroImage, width: 1200, format: 'webp' })
+  : undefined;
+
+const usedSeasons = [...new Set(pies.map((p) => p.data.season))];
+const usedCategories = [...new Set(pies.map((p) => p.data.category))];
+
+const pieByNumber = new Map(pies.map((p) => [p.data.pieNumber, p]));
+const previewSlots = Array.from({ length: SITE.goal }, (_, idx) => ({
+  num: idx + 1,
+  pie: pieByNumber.get(idx + 1),
+}));
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Blog',
+  name: `${SITE.title} — ${SITE.tagline}`,
+  description: SITE.description,
+  url: new URL(withBase('/'), Astro.site ?? SITE.siteUrl).toString(),
+  author: {
+    '@type': 'Person',
+    name: SITE.author,
+  },
+  blogPost: pies.map((pie) => ({
+    '@type': 'BlogPosting',
+    headline: pie.data.title,
+    url: new URL(getPieUrl(pie), Astro.site ?? SITE.siteUrl).toString(),
+    datePublished: pie.data.bakedDate.toISOString(),
+  })),
+};
+---
+
+<BaseLayout
+  title={SITE.title}
+  description={SITE.description}
+  image={ogImage?.src}
+  imageAlt={latestPie?.data.heroAlt}
+  jsonLd={jsonLd}
+>
+  <section class="hero">
+    <div class="container hero__grid">
+      <div class="hero__copy">
+        <span class="eyebrow">Baking Almanac · {SITE.year}</span>
+        <h1 class="hero__title">
+          Twenty-five pies.<br />
+          <em>One flaky year.</em>
+        </h1>
+        <p class="hero__lead">
+          {SITE.description}
+        </p>
+
+        <div class="hero__stats">
+          <div class="stat-chip">
+            <span class="stat-chip__val">{stats.bakedCount}</span>
+            <span class="stat-chip__lbl">Baked</span>
+          </div>
+          <div class="stat-chip">
+            <span class="stat-chip__val">{stats.remaining}</span>
+            <span class="stat-chip__lbl">To Go</span>
+          </div>
+          <div class="stat-chip">
+            <span class="stat-chip__val">{stats.avgOverall.toFixed(1)}</span>
+            <span class="stat-chip__lbl">Avg Rating</span>
+          </div>
+          <div class="stat-chip">
+            <span class="stat-chip__val">{stats.totalPhotos}</span>
+            <span class="stat-chip__lbl">Photos</span>
+          </div>
+        </div>
+
+        <div class="hero__actions">
+          {latestPie && (
+            <a class="btn btn--primary" href={getPieUrl(latestPie)}>
+              Read Latest Pie ({formatPieNumber(latestPie.data.pieNumber)}) →
+            </a>
+          )}
+          <a class="btn" href={withBase('/tracker/')}>Open 25-Pie Tracker</a>
+        </div>
+      </div>
+
+      <div class="hero__wheel">
+        <PieProgressWheel pies={pies} size={340} />
+      </div>
+    </div>
+  </section>
+
+  {latestPie && (
+    <section class="container section-block" aria-labelledby="featured-heading">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">Fresh From The Oven</span>
+          <h2 id="featured-heading">Latest Bake</h2>
+        </div>
+        <span class="stamp stamp--crust">Pie {formatPieNumber(latestPie.data.pieNumber)} / {SITE.goal}</span>
+      </div>
+      <PieCard pie={latestPie} isHero={true} />
+    </section>
+  )}
+
+  <div class="container">
+    <hr class="scallop-divider" />
+  </div>
+
+  <section class="container section-block" aria-labelledby="vault-heading">
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">The Archive</span>
+        <h2 id="vault-heading">All Baked Pies</h2>
+      </div>
+      <span class="mono" style="font-size: var(--text-xs); color: var(--text-muted);" id="visible-count">
+        Showing {archivePies.length} of {archivePies.length}
+      </span>
+    </div>
+
+    <div class="filter-bar" role="group" aria-label="Filter pies by season or category">
+      <span class="filter-bar__label">Filter:</span>
+      <button class="filter-btn" type="button" data-filter-type="all" data-filter-value="all" aria-pressed="true">
+        All ({archivePies.length})
+      </button>
+      {usedSeasons.map((season) => (
+        <button class="filter-btn" type="button" data-filter-type="season" data-filter-value={season} aria-pressed="false">
+          {SEASON_LABELS[season]}
+        </button>
+      ))}
+      {usedCategories.map((category) => (
+        <button class="filter-btn" type="button" data-filter-type="category" data-filter-value={category} aria-pressed="false">
+          {CATEGORY_LABELS[category]}
+        </button>
+      ))}
+    </div>
+
+    <div class="pie-grid" id="pie-archive-grid">
+      {archivePies.map((pie) => (
+        <PieCard pie={pie} />
+      ))}
+    </div>
+  </section>
+
+  <section class="container section-block" aria-labelledby="stamp-preview-heading">
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">Year at a Glance</span>
+        <h2 id="stamp-preview-heading">2027 Stamp Card</h2>
+      </div>
+      <a class="btn" href={withBase('/tracker/')}>Full Tracker & Stats →</a>
+    </div>
+
+    <div class="mini-stamp-grid">
+      {previewSlots.map((slot) =>
+        slot.pie ? (
+          <a
+            href={getPieUrl(slot.pie)}
+            class={`mini-stamp mini-stamp--baked mini-stamp--${slot.pie.data.season}`}
+            title={`${formatPieNumber(slot.num)}: ${slot.pie.data.title}`}
+          >
+            <span>{formatPieNumber(slot.num)}</span>
+          </a>
+        ) : (
+          <span class="mini-stamp" title={`Slot ${formatPieNumber(slot.num)} — awaiting dough`}>
+            {formatPieNumber(slot.num)}
+          </span>
+        ),
+      )}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero {
+    padding-block: clamp(2.5rem, 2rem + 3vw, 4.5rem) var(--space-7);
+    border-bottom: 1px solid var(--line);
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--bg-linen) 55%, transparent),
+      transparent
+    );
+  }
+
+  .hero__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-7);
+    align-items: center;
+  }
+
+  @media (min-width: 54rem) {
+    .hero__grid {
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr);
+    }
+  }
+
+  .hero__title {
+    font-size: var(--text-hero);
+    margin: 0.45rem 0 var(--space-4);
+    line-height: 1.03;
+  }
+
+  .hero__title em {
+    font-style: italic;
+    font-weight: 500;
+    color: var(--accent-crust);
+  }
+
+  .hero__lead {
+    max-width: 48ch;
+    color: var(--text-muted);
+    font-size: clamp(1.05rem, 1rem + 0.3vw, 1.24rem);
+    margin-bottom: var(--space-5);
+  }
+
+  .hero__stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr));
+    gap: 0.75rem;
+    max-width: 29rem;
+    margin-bottom: var(--space-5);
+  }
+
+  .stat-chip {
+    padding: 0.65rem 0.85rem;
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    box-shadow: 0 3px 10px -6px var(--shadow-color);
+  }
+
+  .stat-chip__val {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.55rem;
+    font-weight: 800;
+    line-height: 1.05;
+    color: var(--accent-crust);
+  }
+
+  .stat-chip__lbl {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    margin-top: 0.2rem;
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .section-block {
+    padding-block: var(--space-7) var(--space-4);
+  }
+
+  .mini-stamp-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(3.6rem, 1fr));
+    gap: 0.55rem;
+  }
+
+  .mini-stamp {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    border-radius: var(--radius-sm);
+    border: 1.5px dashed var(--line-strong);
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--text-muted);
+    text-decoration: none;
+    background: color-mix(in srgb, var(--bg-linen) 45%, transparent);
+  }
+
+  .mini-stamp--baked {
+    border-style: solid;
+    color: #fffaf3;
+    font-weight: 700;
+    box-shadow: var(--shadow-card);
+    transition: transform 0.16s ease;
+  }
+
+  .mini-stamp--baked:hover {
+    transform: translateY(-2px) rotate(-2deg);
+    color: #fffaf3;
+  }
+
+  .mini-stamp--winter {
+    background: var(--season-winter);
+    border-color: var(--season-winter);
+  }
+
+  .mini-stamp--spring {
+    background: var(--season-spring);
+    border-color: var(--season-spring);
+  }
+
+  .mini-stamp--summer {
+    background: var(--season-summer);
+    border-color: var(--season-summer);
+  }
+
+  .mini-stamp--autumn {
+    background: var(--season-autumn);
+    border-color: var(--season-autumn);
+  }
+</style>
+
+<script>
+  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter-type]'));
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('#pie-archive-grid > .pie-card-wrap'));
+  const countEl = document.getElementById('visible-count');
+
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const type = btn.dataset.filterType;
+      const value = btn.dataset.filterValue;
+
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+
+      let visible = 0;
+      cards.forEach((card) => {
+        const match =
+          type === 'all' ||
+          (type === 'season' && card.dataset.season === value) ||
+          (type === 'category' && card.dataset.category === value);
+        card.hidden = !match;
+        if (match) visible += 1;
+      });
+
+      if (countEl) {
+        countEl.textContent = `Showing ${visible} of ${cards.length}`;
+      }
+    });
+  });
+</script>

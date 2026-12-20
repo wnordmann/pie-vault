@@ -1,0 +1,386 @@
+---
+import { Image, getImage } from 'astro:assets';
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FeelingsScorecard from '../../components/FeelingsScorecard.astro';
+import PhotoGallery, { type GalleryItem } from '../../components/PhotoGallery.astro';
+import RecipeCard from '../../components/RecipeCard.astro';
+import { CATEGORY_LABELS, SEASON_LABELS, SITE } from '../../config/site';
+import {
+  formatBakedDate,
+  formatPieNumber,
+  getPieUrl,
+  getPublishedPies,
+  withBase,
+  type PieEntry,
+} from '../../utils/pies';
+
+export async function getStaticPaths() {
+  const pies = await getPublishedPies();
+  return pies.map((pie, index) => ({
+    params: { id: pie.id },
+    props: {
+      pie,
+      prevPie: index > 0 ? pies[index - 1] : null,
+      nextPie: index < pies.length - 1 ? pies[index + 1] : null,
+    },
+  }));
+}
+
+interface Props {
+  pie: PieEntry;
+  prevPie: PieEntry | null;
+  nextPie: PieEntry | null;
+}
+
+const { pie, prevPie, nextPie } = Astro.props;
+const { Content } = await render(pie);
+const { data } = pie;
+
+const siteBase = Astro.site ?? SITE.siteUrl;
+const pageUrl = new URL(getPieUrl(pie), siteBase).toString();
+const ogImg = await getImage({ src: data.heroImage, width: 1200, format: 'webp' });
+const absHeroUrl = new URL(ogImg.src, siteBase).toString();
+
+const galleryItems: GalleryItem[] = [
+  {
+    image: data.heroImage,
+    alt: data.heroAlt,
+    caption: data.subtitle ?? data.summary,
+    stage: 'hero',
+  },
+  ...data.gallery.map((g) => ({
+    image: g.image,
+    alt: g.alt,
+    caption: g.caption,
+    stage: g.stage ?? 'vibe',
+  })),
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: SITE.title, item: new URL(withBase('/'), siteBase).toString() },
+      { '@type': 'ListItem', position: 2, name: data.title, item: pageUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: data.title,
+    description: data.summary,
+    image: [absHeroUrl],
+    datePublished: data.bakedDate.toISOString(),
+    author: { '@type': 'Person', name: SITE.author },
+    mainEntityOfPage: { '@type': 'WebPage', '@id': pageUrl },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Recipe',
+    name: data.title,
+    description: data.summary,
+    image: [absHeroUrl],
+    author: { '@type': 'Person', name: SITE.author },
+    datePublished: data.bakedDate.toISOString().split('T')[0],
+    recipeCategory: CATEGORY_LABELS[data.category],
+    recipeYield: data.recipe.yield,
+    ...(data.recipe.prepTimeIso ? { prepTime: data.recipe.prepTimeIso } : {}),
+    ...(data.recipe.cookTimeIso ? { cookTime: data.recipe.cookTimeIso } : {}),
+    ...(data.recipe.totalTimeIso ? { totalTime: data.recipe.totalTimeIso } : {}),
+    keywords: data.tags.join(', '),
+    recipeIngredient: data.recipe.ingredients.flatMap((g) => g.items),
+    recipeInstructions: data.recipe.instructions.map((step, idx) => ({
+      '@type': 'HowToStep',
+      position: idx + 1,
+      ...(step.title ? { name: step.title } : {}),
+      text: step.text,
+    })),
+    review: {
+      '@type': 'Review',
+      reviewBody: data.feelings.verdict,
+      author: { '@type': 'Person', name: SITE.author },
+      reviewRating: {
+        '@type': 'Rating',
+        ratingValue: data.feelings.overall,
+        bestRating: 5,
+        worstRating: 1,
+      },
+    },
+  },
+];
+---
+
+<BaseLayout
+  title={`${formatPieNumber(data.pieNumber)} ${data.title}`}
+  description={data.summary}
+  image={ogImg.src}
+  imageAlt={data.heroAlt}
+  ogType="article"
+  publishedTime={data.bakedDate.toISOString()}
+  jsonLd={jsonLd}
+  showProgress={true}
+>
+  <article class="container pie-entry">
+    <nav class="breadcrumbs no-print" aria-label="Breadcrumb">
+      <a href={withBase('/')}>Vault</a>
+      <span aria-hidden="true">/</span>
+      <span>Pie {formatPieNumber(data.pieNumber)}</span>
+    </nav>
+
+    <header class="pie-hero">
+      <div class="pie-hero__meta">
+        <span class="stamp stamp--crust">Pie {formatPieNumber(data.pieNumber)} / {SITE.goal}</span>
+        <span class={`pill pill--${data.season}`}>{SEASON_LABELS[data.season]}</span>
+        <span class="pill">{CATEGORY_LABELS[data.category]}</span>
+        <time class="mono" style="font-size: var(--text-xs); color: var(--text-muted);" datetime={data.bakedDate.toISOString()}>
+          Baked {formatBakedDate(data.bakedDate)}
+        </time>
+      </div>
+
+      <h1 class="pie-hero__title">{data.title}</h1>
+      {data.subtitle && <p class="pie-hero__subtitle">{data.subtitle}</p>}
+
+      <figure class="pie-hero__figure">
+        <Image
+          src={data.heroImage}
+          alt={data.heroAlt}
+          widths={[640, 1024, 1440]}
+          sizes="(min-width: 74rem) 1140px, 100vw"
+          fetchpriority="high"
+          loading="eager"
+          style={`view-transition-name: pie-hero-${pie.id};`}
+        />
+        <figcaption>{data.heroAlt}</figcaption>
+      </figure>
+    </header>
+
+    <nav class="jump-bar no-print" aria-label="Jump to section">
+      <a href="#story">The Story</a>
+      <a href="#feelings">How I Felt</a>
+      {data.processLog.length > 0 && <a href="#process">Process Log</a>}
+      <a href="#photos">Photos ({galleryItems.length})</a>
+      <a class="jump-bar__recipe" href="#recipe">Jump to Recipe ↓</a>
+    </nav>
+
+    <div class="entry-stack">
+      <section id="story" class="story-section" aria-label="Baking story">
+        <div class="prose">
+          <Content />
+        </div>
+      </section>
+
+      <FeelingsScorecard feelings={data.feelings} />
+
+      {data.processLog.length > 0 && (
+        <section id="process" class="process-section" aria-labelledby="process-heading">
+          <div class="section-heading">
+            <div>
+              <span class="eyebrow">Bake Day Chronology</span>
+              <h2 id="process-heading">Kitchen Process Log</h2>
+            </div>
+          </div>
+
+          <ol class="process-timeline">
+            {data.processLog.map((item) => (
+              <li class="reveal-on-scroll">
+                <span class="process-timeline__time">{item.time}</span>
+                <h3 class="process-timeline__step">{item.step}</h3>
+                <p class="process-timeline__note">{item.note}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
+      <section id="photos" class="gallery-section" aria-labelledby="photos-heading">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">Contact Sheet</span>
+            <h2 id="photos-heading">Photos from This Bake</h2>
+          </div>
+          <span class="mono" style="font-size: var(--text-xs); color: var(--text-muted);">
+            Click any photo to enlarge
+          </span>
+        </div>
+
+        <PhotoGallery items={galleryItems} galleryId={`pie-${pie.id}`} />
+      </section>
+
+      <RecipeCard pie={pie} />
+
+      {data.tags.length > 0 && (
+        <div class="tag-row no-print">
+          <span class="eyebrow">Tags:</span>
+          {data.tags.map((tag) => (
+            <span class="pill">#{tag}</span>
+          ))}
+        </div>
+      )}
+
+      <nav class="pie-nav no-print" aria-label="Previous and next pies">
+        {prevPie ? (
+          <a class="pie-nav__link" href={getPieUrl(prevPie)}>
+            <span class="eyebrow">← Previous Pie</span>
+            <strong>{formatPieNumber(prevPie.data.pieNumber)} {prevPie.data.title}</strong>
+          </a>
+        ) : <div />}
+
+        {nextPie ? (
+          <a class="pie-nav__link pie-nav__link--next" href={getPieUrl(nextPie)}>
+            <span class="eyebrow">Next Pie →</span>
+            <strong>{formatPieNumber(nextPie.data.pieNumber)} {nextPie.data.title}</strong>
+          </a>
+        ) : (
+          <a class="pie-nav__link pie-nav__link--next" href={withBase('/tracker/')}>
+            <span class="eyebrow">2027 Tracker →</span>
+            <strong>See the remaining slots</strong>
+          </a>
+        )}
+      </nav>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .pie-entry {
+    padding-block: var(--space-5) var(--space-7);
+  }
+
+  .breadcrumbs {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+    margin-bottom: var(--space-5);
+  }
+
+  .pie-hero__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem 0.85rem;
+    margin-bottom: var(--space-4);
+  }
+
+  .pie-hero__title {
+    font-size: var(--text-hero);
+    margin-bottom: var(--space-3);
+    max-width: 18ch;
+  }
+
+  .pie-hero__subtitle {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: var(--text-lg);
+    color: var(--text-muted);
+    margin-bottom: var(--space-5);
+    max-width: 48ch;
+  }
+
+  .pie-hero__figure {
+    margin: 0;
+  }
+
+  .pie-hero__figure img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    max-height: 70dvh;
+    object-fit: cover;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-lift);
+  }
+
+  .pie-hero__figure figcaption {
+    margin-top: 0.6rem;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+  }
+
+  .jump-bar {
+    position: sticky;
+    top: 0.75rem;
+    z-index: 40;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    margin-block: var(--space-6);
+    padding: 0.6rem 1rem;
+    border-radius: var(--radius-pill);
+    background: color-mix(in srgb, var(--bg-card) 92%, transparent);
+    border: 1px solid var(--line-strong);
+    box-shadow: var(--shadow-card);
+    backdrop-filter: blur(8px);
+    width: fit-content;
+    max-width: 100%;
+  }
+
+  .jump-bar a {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    text-decoration: none;
+    color: var(--text-muted);
+  }
+
+  .jump-bar a:hover {
+    color: var(--accent-crust);
+  }
+
+  .jump-bar__recipe {
+    color: var(--accent-crust) !important;
+    font-weight: 700;
+  }
+
+  .entry-stack {
+    display: grid;
+    gap: var(--space-7);
+  }
+
+  .tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .pie-nav {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    gap: var(--space-4);
+    padding-top: var(--space-5);
+    border-top: 1.5px dashed var(--line-strong);
+  }
+
+  .pie-nav__link {
+    display: grid;
+    gap: 0.25rem;
+    padding: var(--space-4);
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    text-decoration: none;
+    color: var(--text-ink);
+    box-shadow: var(--shadow-card);
+  }
+
+  .pie-nav__link:hover {
+    border-color: var(--accent-crust);
+  }
+
+  .pie-nav__link--next {
+    text-align: right;
+  }
+
+  .pie-nav__link strong {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+  }
+</style>
