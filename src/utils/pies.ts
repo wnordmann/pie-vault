@@ -73,7 +73,6 @@ export interface PieStats {
   avgCrust: number;
   avgFilling: number;
   avgDifficulty: number;
-  seasons: Record<'winter' | 'spring' | 'summer' | 'autumn', number>;
   categories: Record<string, number>;
   bakeAgain: Record<'absolutely' | 'with-tweaks' | 'one-and-done', number>;
   totalPhotos: number;
@@ -92,13 +91,11 @@ export function computePieStats(pies: PieEntry[]): PieStats {
     return Math.round((sum / bakedCount) * 10) / 10;
   };
 
-  const seasons = { winter: 0, spring: 0, summer: 0, autumn: 0 };
   const categories: Record<string, number> = {};
   const bakeAgain = { absolutely: 0, 'with-tweaks': 0, 'one-and-done': 0 };
   let totalPhotos = 0;
 
   for (const pie of pies) {
-    seasons[pie.data.season] += 1;
     categories[pie.data.category] = (categories[pie.data.category] ?? 0) + 1;
     bakeAgain[pie.data.feelings.bakeAgain] += 1;
     totalPhotos += 1 + pie.data.gallery.length;
@@ -114,7 +111,6 @@ export function computePieStats(pies: PieEntry[]): PieStats {
     avgCrust: avg((p) => p.data.feelings.crustFlakiness),
     avgFilling: avg((p) => p.data.feelings.fillingBalance),
     avgDifficulty: avg((p) => p.data.feelings.difficulty),
-    seasons,
     categories,
     bakeAgain,
     totalPhotos,

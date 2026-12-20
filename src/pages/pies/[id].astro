@@ -5,7 +5,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import FeelingsScorecard from '../../components/FeelingsScorecard.astro';
 import PhotoGallery, { type GalleryItem } from '../../components/PhotoGallery.astro';
 import RecipeCard from '../../components/RecipeCard.astro';
-import { CATEGORY_LABELS, SEASON_LABELS, SITE } from '../../config/site';
+import { CATEGORY_LABELS, SITE } from '../../config/site';
 import {
   formatBakedDate,
   formatPieNumber,
@@ -137,7 +137,6 @@ const jsonLd = [
         ) : (
           <span class="stamp stamp--crust">Pie {formatPieNumber(data.pieNumber)} / {SITE.goal}</span>
         )}
-        <span class={`pill pill--${data.season}`}>{SEASON_LABELS[data.season]}</span>
         <span class="pill">{CATEGORY_LABELS[data.category]}</span>
         <time class="mono" style="font-size: var(--text-xs); color: var(--text-muted);" datetime={data.bakedDate.toISOString()}>
           Baked {formatBakedDate(data.bakedDate)}

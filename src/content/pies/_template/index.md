@@ -5,8 +5,7 @@ pieNumber: 4
 title: Your Next Pie Title
 subtitle: Short evocative descriptor
 bakedDate: 2027-04-15
-season: spring # winter | spring | summer | autumn
-category: custard # fruit | custard | nut | cream | savory | galette | hand-pie
+category: custard # fruit | custard | chess | nut | cream | savory | galette | hand-pie
 draft: true # change to false when ready to publish
 summary: One crisp SEO-friendly sentence describing this pie and what made it memorable.
 heroImage: ./hero.jpg

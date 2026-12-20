@@ -3,7 +3,6 @@ pieNumber: 1
 title: Test Pie 1
 subtitle: Woven lattice, Honeycrisp & Granny Smith, flaky sea salt finish
 bakedDate: 2027-01-10
-season: winter
 category: fruit
 draft: false
 summary: Kickoff pie of the 2027 challenge—nutty browned butter folded into cider-kissed apples under a tall, shattered-flake all-butter lattice crust.

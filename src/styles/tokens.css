@@ -50,12 +50,6 @@
   --tape: var(--tape-light);
   --shadow-color: var(--shadow-light);
 
-  /* Seasonal wedge & pill colors */
-  --season-winter: #3b5e7c;
-  --season-spring: #3f6d4f;
-  --season-summer: #b84b2a;
-  --season-autumn: #a56414;
-
   /* Raw 1–5 rating scale (red to green) */
   --rating-1-light: #b83232;
   --rating-2-light: #cc6228;
@@ -92,10 +86,6 @@
     --line-strong: var(--border-strong-dark);
     --tape: var(--tape-dark);
     --shadow-color: var(--shadow-dark);
-    --season-winter: #7aa8cf;
-    --season-spring: #82b895;
-    --season-summer: #ea835e;
-    --season-autumn: #e7b04a;
     --rating-1: var(--rating-1-dark);
     --rating-2: var(--rating-2-dark);
     --rating-3: var(--rating-3-dark);
@@ -119,10 +109,6 @@
     --line-strong: light-dark(var(--border-strong-light), var(--border-strong-dark));
     --tape: light-dark(var(--tape-light), var(--tape-dark));
     --shadow-color: light-dark(var(--shadow-light), var(--shadow-dark));
-    --season-winter: light-dark(#3b5e7c, #7aa8cf);
-    --season-spring: light-dark(#3f6d4f, #82b895);
-    --season-summer: light-dark(#b84b2a, #ea835e);
-    --season-autumn: light-dark(#a56414, #e7b04a);
     --rating-1: light-dark(var(--rating-1-light), var(--rating-1-dark));
     --rating-2: light-dark(var(--rating-2-light), var(--rating-2-dark));
     --rating-3: light-dark(var(--rating-3-light), var(--rating-3-dark));

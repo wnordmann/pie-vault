@@ -3,12 +3,13 @@ import { getImage } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PieProgressWheel from '../components/PieProgressWheel.astro';
 import PieCard from '../components/PieCard.astro';
-import { CATEGORY_LABELS, SEASON_LABELS, SITE } from '../config/site';
+import { CATEGORY_LABELS, SITE } from '../config/site';
 import {
   computePieStats,
   formatPieNumber,
   getPieUrl,
   getPublishedPies,
+  getRatingColor,
   isBonusPie,
   withBase,
 } from '../utils/pies';
@@ -22,7 +23,6 @@ const ogImage = latestPie
   ? await getImage({ src: latestPie.data.heroImage, width: 1200, format: 'webp' })
   : undefined;
 
-const usedSeasons = [...new Set(pies.map((p) => p.data.season))];
 const usedCategories = [...new Set(pies.map((p) => p.data.category))];
 
 const pieByNumber = new Map(pies.map((p) => [p.data.pieNumber, p]));
@@ -141,16 +141,11 @@ const jsonLd = {
       </span>
     </div>
 
-    <div class="filter-bar" role="group" aria-label="Filter pies by season or category">
-      <span class="filter-bar__label">Filter:</span>
+    <div class="filter-bar" role="group" aria-label="Filter pies by style">
+      <span class="filter-bar__label">Filter by style:</span>
       <button class="filter-btn" type="button" data-filter-type="all" data-filter-value="all" aria-pressed="true">
         All ({archivePies.length})
       </button>
-      {usedSeasons.map((season) => (
-        <button class="filter-btn" type="button" data-filter-type="season" data-filter-value={season} aria-pressed="false">
-          {SEASON_LABELS[season]}
-        </button>
-      ))}
       {usedCategories.map((category) => (
         <button class="filter-btn" type="button" data-filter-type="category" data-filter-value={category} aria-pressed="false">
           {CATEGORY_LABELS[category]}
@@ -179,8 +174,9 @@ const jsonLd = {
         slot.pie ? (
           <a
             href={getPieUrl(slot.pie)}
-            class={`mini-stamp mini-stamp--baked mini-stamp--${slot.pie.data.season}`}
-            title={`${formatPieNumber(slot.num)}: ${slot.pie.data.title}`}
+            class="mini-stamp mini-stamp--baked"
+            style={`background: ${getRatingColor(slot.pie.data.feelings.overall)}; border-color: ${getRatingColor(slot.pie.data.feelings.overall)};`}
+            title={`${formatPieNumber(slot.num)}: ${slot.pie.data.title} (${slot.pie.data.feelings.overall}/5)`}
           >
             <span>{formatPieNumber(slot.num)}</span>
           </a>
@@ -323,26 +319,6 @@ const jsonLd = {
     color: #fffaf3;
   }
 
-  .mini-stamp--winter {
-    background: var(--season-winter);
-    border-color: var(--season-winter);
-  }
-
-  .mini-stamp--spring {
-    background: var(--season-spring);
-    border-color: var(--season-spring);
-  }
-
-  .mini-stamp--summer {
-    background: var(--season-summer);
-    border-color: var(--season-summer);
-  }
-
-  .mini-stamp--autumn {
-    background: var(--season-autumn);
-    border-color: var(--season-autumn);
-  }
-
   .mini-stamp--bonus {
     background: var(--accent-butter);
     border-color: var(--accent-butter);
@@ -368,10 +344,7 @@ const jsonLd = {
 
       let visible = 0;
       cards.forEach((card) => {
-        const match =
-          type === 'all' ||
-          (type === 'season' && card.dataset.season === value) ||
-          (type === 'category' && card.dataset.category === value);
+        const match = type === 'all' || (type === 'category' && card.dataset.category === value);
         card.hidden = !match;
         if (match) visible += 1;
       });

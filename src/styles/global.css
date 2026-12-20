@@ -402,30 +402,6 @@ p {
   color: var(--text-ink);
 }
 
-.pill--winter {
-  border-color: color-mix(in srgb, var(--season-winter) 55%, transparent);
-  color: var(--season-winter);
-  background: color-mix(in srgb, var(--season-winter) 10%, transparent);
-}
-
-.pill--spring {
-  border-color: color-mix(in srgb, var(--season-spring) 55%, transparent);
-  color: var(--season-spring);
-  background: color-mix(in srgb, var(--season-spring) 10%, transparent);
-}
-
-.pill--summer {
-  border-color: color-mix(in srgb, var(--season-summer) 55%, transparent);
-  color: var(--season-summer);
-  background: color-mix(in srgb, var(--season-summer) 10%, transparent);
-}
-
-.pill--autumn {
-  border-color: color-mix(in srgb, var(--season-autumn) 55%, transparent);
-  color: var(--season-autumn);
-  background: color-mix(in srgb, var(--season-autumn) 10%, transparent);
-}
-
 .section-heading {
   display: flex;
   flex-wrap: wrap;

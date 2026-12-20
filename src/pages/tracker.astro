@@ -2,7 +2,7 @@
 import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PieProgressWheel from '../components/PieProgressWheel.astro';
-import { BAKE_AGAIN_LABELS, CATEGORY_LABELS, SEASON_LABELS, SITE } from '../config/site';
+import { BAKE_AGAIN_LABELS, CATEGORY_LABELS, SITE } from '../config/site';
 import {
   computePieStats,
   formatPieNumber,
@@ -42,7 +42,7 @@ const hallOfCrust = [...pies].sort((a, b) => b.data.feelings.overall - a.data.fe
         <h1 style="font-size: var(--text-2xl); margin: 0.35rem 0 0.75rem;">25-Pie Tracker</h1>
         <p style="max-width: 52ch; color: var(--text-muted);">
           Every slot from #01 to #25 mapped out across the year. Baked slots lock in a thumbnail,
-          season stamp, and score; dashed slots are waiting for their turn on the pastry board.
+          style tag, and score; dashed slots are waiting for their turn on the pastry board.
         </p>
 
         <div class="tracker-kpis">
@@ -108,7 +108,7 @@ const hallOfCrust = [...pies].sort((a, b) => b.data.feelings.overall - a.data.fe
         )}
       </div>
 
-      {bonusPies.length > 0 ? (
+      {bonusPies.length > 0 && (
         <div style="margin-top: var(--space-6);">
           <div class="section-heading" style="border-bottom-color: var(--accent-butter);">
             <div>
@@ -145,40 +145,10 @@ const hallOfCrust = [...pies].sort((a, b) => b.data.feelings.overall - a.data.fe
             ))}
           </div>
         </div>
-      ) : (
-        <aside class="overtime-note" aria-label="Overtime bonus pie policy">
-          <span class="stamp stamp--bonus" style="transform: none;">★ Overtime Plan</span>
-          <p style="margin: 0; font-size: var(--text-sm); color: var(--text-muted);">
-            Overshoot {SITE.goal} pies? Keep baking — Pie #{SITE.goal + 1} and beyond automatically unlock
-            golden <strong>Bonus</strong> stamps here and an overtime ring on the wheel.
-          </p>
-        </aside>
       )}
     </section>
 
     <div class="tracker-splits">
-      <section class="panel" aria-labelledby="season-breakdown-heading">
-        <h2 id="season-breakdown-heading" style="font-size: var(--text-lg); margin-bottom: var(--space-4);">
-          By Season
-        </h2>
-        <div class="breakdown-list">
-          {(['winter', 'spring', 'summer', 'autumn'] as const).map((season) => (
-            <div>
-              <div class="meter__head">
-                <span>{SEASON_LABELS[season]}</span>
-                <strong>{stats.seasons[season]}</strong>
-              </div>
-              <div class="meter__track">
-                <div
-                  class="meter__fill"
-                  style={`width: ${stats.bakedCount > 0 ? (stats.seasons[season] / stats.bakedCount) * 100 : 0}%; background: var(--season-${season});`}
-                />
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
       <section class="panel" aria-labelledby="category-breakdown-heading">
         <h2 id="category-breakdown-heading" style="font-size: var(--text-lg); margin-bottom: var(--space-4);">
           By Style
@@ -369,17 +339,5 @@ const hallOfCrust = [...pies].sort((a, b) => b.data.feelings.overall - a.data.fe
 
   .hall-table tr:last-child td {
     border-bottom: 0;
-  }
-
-  .overtime-note {
-    margin-top: var(--space-5);
-    padding: var(--space-4) var(--space-5);
-    border: 1.5px dashed var(--accent-butter);
-    border-radius: var(--radius-md);
-    background: color-mix(in srgb, var(--accent-butter) 7%, var(--bg-card));
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-4);
   }
 </style>

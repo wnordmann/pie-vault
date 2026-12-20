@@ -55,8 +55,7 @@ Use exact valid values so Zod validation succeeds:
 - **`title`**: non-empty string
 - **`subtitle`**: optional string
 - **`bakedDate`**: `YYYY-MM-DD`
-- **`season`**: `'winter' | 'spring' | 'summer' | 'autumn'`
-- **`category`**: `'fruit' | 'custard' | 'nut' | 'cream' | 'savory' | 'galette' | 'hand-pie'`
+- **`category`**: `'fruit' | 'custard' | 'chess' | 'nut' | 'cream' | 'savory' | 'galette' | 'hand-pie'`
 - **`draft`**: `true` (hidden work-in-progress) or `false` (published live)
 - **`summary`**: concise SEO meta description (1 sentence)
 - **`heroImage`**: relative path to main photo (e.g., `./hero.jpg`)

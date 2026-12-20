@@ -9,16 +9,10 @@ export const SITE = {
   siteUrl: 'https://wnordmann.github.io/pie-vault/',
 } as const;
 
-export const SEASON_LABELS = {
-  winter: 'Winter',
-  spring: 'Spring',
-  summer: 'Summer',
-  autumn: 'Autumn',
-} as const;
-
 export const CATEGORY_LABELS = {
   fruit: 'Fruit',
   custard: 'Custard',
+  chess: 'Chess',
   nut: 'Nut',
   cream: 'Cream',
   savory: 'Savory',

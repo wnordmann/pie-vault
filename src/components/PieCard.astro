@@ -1,6 +1,6 @@
 ---
 import { Image } from 'astro:assets';
-import { CATEGORY_LABELS, SEASON_LABELS } from '../config/site';
+import { CATEGORY_LABELS } from '../config/site';
 import {
   formatPieNumber,
   formatShortDate,
@@ -17,14 +17,12 @@ interface Props {
 
 const { pie, isHero = false } = Astro.props;
 const url = getPieUrl(pie);
-const seasonLabel = SEASON_LABELS[pie.data.season];
 const categoryLabel = CATEGORY_LABELS[pie.data.category];
 const isBonus = isBonusPie(pie.data.pieNumber);
 ---
 
 <div
   class="pie-card-wrap reveal-on-scroll"
-  data-season={pie.data.season}
   data-category={pie.data.category}
 >
   <article class="pie-card">
@@ -45,7 +43,6 @@ const isBonus = isBonusPie(pie.data.pieNumber);
 
     <div class="pie-card__body">
       <div class="pie-card__meta">
-        <span class={`pill pill--${pie.data.season}`}>{seasonLabel}</span>
         <span class="pill">{categoryLabel}</span>
         <span>{formatShortDate(pie.data.bakedDate)}</span>
       </div>

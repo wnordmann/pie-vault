@@ -3,8 +3,7 @@ pieNumber: 2
 title: Test Pie 2
 subtitle: Crackled brownie top, fluted all-butter shell, salted cream
 bakedDate: 2027-01-24
-season: winter
-category: custard
+category: chess
 draft: false
 summary: A glossy, deeply fudgy custard pie punched up with freshly pulled espresso and Dutch-process cocoa inside a deeply crimped golden shell.
 heroImage: ./hero.jpg

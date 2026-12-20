@@ -13,10 +13,10 @@ const pies = defineCollection({
       title: z.string().min(1),
       subtitle: z.string().optional(),
       bakedDate: z.coerce.date(),
-      season: z.enum(['winter', 'spring', 'summer', 'autumn']),
       category: z.enum([
         'fruit',
         'custard',
+        'chess',
         'nut',
         'cream',
         'savory',

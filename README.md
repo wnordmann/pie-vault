@@ -38,7 +38,7 @@ npm run new-pie -- "01-brown-butter-apple"
 Then:
 1. **Drop your photos** directly into `src/content/pies/01-brown-butter-apple/` (`hero.jpg` plus any optional `slice.jpg`, `process.jpg`, etc.). Any `.jpg`, `.jpeg`, `.png`, or `.webp` is automatically resized and converted to responsive WebP during builds.
 2. **Edit `index.md`** — fill in:
-   - Basics (`pieNumber`, `title`, `subtitle`, `bakedDate`, `season`, `category`, `summary`)
+   - Basics (`pieNumber`, `title`, `subtitle`, `bakedDate`, `category`, `summary`)
    - Photos (`heroImage: ./hero.jpg`, `heroAlt`, and optional `gallery` items)
    - Feelings (`overall` **1–5 controls the red-to-green wedge color on the pie chart**, plus `crustFlakiness`, `fillingBalance`, `difficulty`, `mood`, `verdict`, `bakeAgain`, `highlights`, and `lessonsLearned`)
    - Optional `processLog` timeline
@@ -70,7 +70,7 @@ Because `npm run build` outputs pure static HTML/CSS/images into `dist/`, you ca
 ## Features
 
 - **SEO & Structured Data**: Canonical URLs, OpenGraph/Twitter cards, XML sitemap, RSS 2.0 feed, and Schema.org `Recipe`, `BlogPosting`, and `BreadcrumbList` JSON-LD on every pie page.
-- **25-Pie Progress Wheel & Tracker**: Custom SVG 25-wedge pie chart color-coded from red (1★) to green (5★) by overall rating, full 25-slot stamp card, seasonal/style breakdowns, and Hall of Crust leaderboard.
-- **Overtime Bonus Pies (#26+)**: No hard cap at 25! If you overshoot your goal, `npm run new-pie` keeps numbering upward and pies #26+ automatically unlock golden **Bonus** stamps, an *Overtime Bonus Bakes* ledger section, and clickable golden medallions on an outer overtime ring around the progress wheel.
+- **25-Pie Progress Wheel & Tracker**: Custom SVG 25-wedge pie chart color-coded from red (1★) to green (5★) by overall rating, full 25-slot stamp card, style & verdict breakdowns, and Hall of Crust leaderboard.
+- **Bonus Pies (#26+)**: No hard cap at 25 — once you actually pass Pie #25, golden bonus stamps and an outer overtime ring on the wheel appear automatically.
 - **Photo Pantry & Native Lightbox**: Responsive polaroid contact sheet with stage filters and animated native `<dialog>` lightbox with keyboard navigation.
 - **Heirloom Bakery CSS**: Automatic light/dark theming via `color-scheme: light dark` and `light-dark()`, crimped pastry borders, rubber stamps, container queries, scroll-driven progress/reveals, cross-document view transitions, and print-friendly recipe cards.

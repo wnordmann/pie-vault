@@ -47,15 +47,6 @@ if (fs.existsSync(targetFile)) {
 }
 
 const today = new Date().toISOString().slice(0, 10);
-const month = new Date().getUTCMonth() + 1;
-const season =
-  month <= 2 || month === 12
-    ? 'winter'
-    : month <= 5
-      ? 'spring'
-      : month <= 8
-        ? 'summer'
-        : 'autumn';
 
 const titleFromSlug = slug
   .replace(/^\d+-/, '')
@@ -68,7 +59,6 @@ pieNumber: ${nextNum}
 title: ${titleFromSlug}
 subtitle: Short evocative descriptor
 bakedDate: ${today}
-season: ${season}
 category: fruit
 draft: true
 summary: One crisp SEO-friendly sentence describing this pie and what made it memorable.
@@ -122,7 +112,7 @@ recipe:
   bakerNotes:
     - "Optional note for future-you."
 tags:
-  - ${season}
+  - homemade
 ---
 
 Write the story of Pie #${String(nextNum).padStart(2, '0')} here in plain Markdown!

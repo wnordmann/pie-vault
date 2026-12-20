@@ -3,7 +3,6 @@ pieNumber: 3
 title: Test Pie 3
 subtitle: Free-form pleated crust, macerated spring berries, vanilla bean
 bakedDate: 2027-03-28
-season: spring
 category: galette
 draft: false
 summary: First sign of spring in pastry form—ruby rhubarb ribbons and sweet strawberries folded into a rustic turbinado-crusted free-form tart.
